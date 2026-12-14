@@ -138,6 +138,12 @@ engini_workflows_rerun_execution
 
 - [ ] Split the request into trigger + steps. Anything ambiguous (which board, which channel, which condition) -> ask
       now, in one batch. Never guess the user's values.
+- [ ] **An app the request does not name is the user's to choose - never guess it.** "When a new lead comes in", "send
+      an email", "save it to a spreadsheet" name no app: ask, in the same batch, before any design work on that step.
+      Offer the apps that fit, from `engini workflows search` (2-5, by their catalog names), and run `engini workflows
+      connections --app <slug>` for each: the apps the user already has a connection for come first, marked
+      *(connected)*, with the default connection named. A request that names the app ("a Salesforce lead", "Gmail") is
+      not ambiguous - use it. As a delegated agent, return the question with its options as your report and stop.
 - [ ] Workflow name (new workflow only): use the user's if they gave one. Otherwise draft a short one from the
       trigger and the main action (e.g. `New Monday lead -> email sales`, max 64 chars) - the proposal marks it
       *suggested* and asks the user to keep or change it (§4).
