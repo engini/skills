@@ -1,4 +1,4 @@
-# Scheduled server-contract check. Read-only: `engini tools list` / `engini tools get` on the 21 slugs.
+# Scheduled server-contract check. Read-only: `engini tools list` / `engini tools get` on the engini_workflows slugs (compared lower-cased).
 # Needs a read-only, workspace-scoped key with no write permissions as the repository secret ENGINI_CONTRACT_KEY.
 # Fails only when a never-verb is missing or renamed; other changes are info.
 name: contract-check

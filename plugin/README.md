@@ -235,7 +235,9 @@ wrapper forms above.
 
 ## Safety block - paste it yourself
 
-Each rule matches the **literal command form only**. `bash -c`, a shell variable, `eval`, reordered arguments or a
+Each rule matches the **literal command form only**, so each tool slug is listed twice: as written here and
+upper-cased, the way `engini tools list` prints it (the server accepts a slug in any case; a mixed-case spelling
+passes these rules). `bash -c`, a shell variable, `eval`, reordered arguments or a
 `python -c` against the SDK walk past every one of them. They are what holds when the guard does not run, and in
 Codex they are all there is.
 
@@ -266,13 +268,19 @@ Codex they are all there is.
     ],
     "ask": [
       "Bash(engini tools call engini_workflows_create_workflow_from_plan:*)",
+      "Bash(engini tools call ENGINI_WORKFLOWS_CREATE_WORKFLOW_FROM_PLAN:*)",
       "Bash(engini tools call engini_workflows_update_workflow_from_plan:*)",
+      "Bash(engini tools call ENGINI_WORKFLOWS_UPDATE_WORKFLOW_FROM_PLAN:*)",
       "Bash(engini workflows create:*)",
       "Bash(engini workflows update:*)",
       "Bash(engini tools call engini_workflows_delete_workflow:*)",
+      "Bash(engini tools call ENGINI_WORKFLOWS_DELETE_WORKFLOW:*)",
       "Bash(engini tools call engini_workflows_run_workflow:*)",
+      "Bash(engini tools call ENGINI_WORKFLOWS_RUN_WORKFLOW:*)",
       "Bash(engini tools call engini_workflows_enable_or_disable_workflow:*)",
+      "Bash(engini tools call ENGINI_WORKFLOWS_ENABLE_OR_DISABLE_WORKFLOW:*)",
       "Bash(engini tools call engini_workflows_rerun_execution:*)",
+      "Bash(engini tools call ENGINI_WORKFLOWS_RERUN_EXECUTION:*)",
       "Bash(engini workflows delete:*)",
       "Bash(engini workflows run:*)",
       "Bash(engini workflows rerun:*)",
@@ -305,13 +313,19 @@ Codex they are all there is.
 ```python
 # Flo: a prompt before every write, before the four never-verbs and before the raw-key commands (decline those and run them yourself).
 prefix_rule(pattern = ["engini", "tools", "call", "engini_workflows_create_workflow_from_plan"], decision = "prompt")
+prefix_rule(pattern = ["engini", "tools", "call", "ENGINI_WORKFLOWS_CREATE_WORKFLOW_FROM_PLAN"], decision = "prompt")
 prefix_rule(pattern = ["engini", "tools", "call", "engini_workflows_update_workflow_from_plan"], decision = "prompt")
+prefix_rule(pattern = ["engini", "tools", "call", "ENGINI_WORKFLOWS_UPDATE_WORKFLOW_FROM_PLAN"], decision = "prompt")
 prefix_rule(pattern = ["engini", "workflows", "create"], decision = "prompt")
 prefix_rule(pattern = ["engini", "workflows", "update"], decision = "prompt")
 prefix_rule(pattern = ["engini", "tools", "call", "engini_workflows_delete_workflow"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
+prefix_rule(pattern = ["engini", "tools", "call", "ENGINI_WORKFLOWS_DELETE_WORKFLOW"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
 prefix_rule(pattern = ["engini", "tools", "call", "engini_workflows_run_workflow"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
+prefix_rule(pattern = ["engini", "tools", "call", "ENGINI_WORKFLOWS_RUN_WORKFLOW"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
 prefix_rule(pattern = ["engini", "tools", "call", "engini_workflows_enable_or_disable_workflow"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
+prefix_rule(pattern = ["engini", "tools", "call", "ENGINI_WORKFLOWS_ENABLE_OR_DISABLE_WORKFLOW"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
 prefix_rule(pattern = ["engini", "tools", "call", "engini_workflows_rerun_execution"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
+prefix_rule(pattern = ["engini", "tools", "call", "ENGINI_WORKFLOWS_RERUN_EXECUTION"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
 prefix_rule(pattern = ["engini", "workflows", "delete"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
 prefix_rule(pattern = ["engini", "workflows", "run"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
 prefix_rule(pattern = ["engini", "workflows", "rerun"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")

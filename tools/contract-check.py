@@ -7,6 +7,8 @@
 Fails (exit 1) only when a never-verb from tools/rules.json is missing from the live set: a renamed never-verb means
 the hook silently stops matching while every document still says the verb is refused. New, removed or changed
 slugs outside the four are reported for information only (they already run on every customer's machine).
+Slugs are compared lower-cased: the server lists them upper-case (ENGINI_WORKFLOWS_...) and resolves a slug in any
+case, so a change of case alone is not a rename.
 Credentials: the CLI's own login, or ENGINI_API_KEY in CI (a read-only, workspace-scoped key). Nothing is written to
 any tenant.
 """
@@ -29,7 +31,7 @@ def cli(*args):
 def live():
     tools = {}
     for t in cli('tools', 'list', '--application', APP, '--json'):
-        slug = t['tool_slug']
+        slug = t['tool_slug'].lower()
         detail = cli('tools', 'get', slug, '--json')
         schema = detail.get('input_schema') or {}
         tools[slug] = {

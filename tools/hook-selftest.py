@@ -725,18 +725,18 @@ def run(hook_path, quiet=False):
     for c in rules['cli_write_ask']:
         if c[1] not in rules['cli_known_verbs'].get(c[0], []):
             fails.append('cli write %s is not a known verb (the hook would ask on every write)' % ' '.join(c))
-    # the 21-slug contract snapshot: asked for exactly the never-verbs, allowed for the rest
+    # the contract snapshot (every engini_workflows slug, lower-cased and upper-cased): asked for exactly the never-verbs, allowed for the rest
     never = set(rules['never_verbs'])
     with open(os.path.join(ROOT, 'tools/contract/snapshot.json'), encoding='utf-8') as f:
         slugs = sorted(json.load(f)['tools'])
     if not never <= set(slugs):
         fails.append('snapshot is missing never-verbs: %s' % sorted(never - set(slugs)))
-    for s in slugs:
+    for s in [v for x in slugs for v in (x, x.upper())]:
         got = h.decide(B('engini tools call %s --args - --connection 7 --max-bytes 0' % s))
         asked = got in h.ASK_REASONS
         if got is not None and not asked:
             fails.append('snapshot slug %s: denied (only ask is expected)' % s)
-        elif asked != (s in never):
+        elif asked != (s.lower() in never):
             fails.append('snapshot slug %s: %s' % (s, 'asked' if asked else 'allowed'))
     if not quiet:
         for line in fails:

@@ -269,6 +269,11 @@ def main():
         edit(d, 'plugin/skills/build-engini-workflow/references/tool-map.md', '**ONLY IF THE USER ASKS** (same rule) |\n| `engini_workflows_delete_workflow`',
              '**NEVER** |\n| `engini_workflows_delete_workflow`')
 
+    def m_gen_upper_dropped(d):
+        # back to the rules.json spelling only: an upper-case slug from `tools list` walks past every literal rule
+        edit(d, 'tools/generate.py', '    return [v for s in slugs for v in (s, s.upper())]\n', '    return list(slugs)\n')
+        regen(d)
+
     gates = {'rules': [sys.executable, 'tools/rules-check.py'], 'adapter': ['bash', 'tools/adapter-check.sh']}
     for name, fn, gate in [
         ('11-1 paraphrased rule in flo.toml', m_paraphrase, 'adapter'),
@@ -289,6 +294,7 @@ def main():
         ('16-7 generator drops the CLI never-verb forms (blocks regenerated)', m_gen_cli_never_dropped, 'rules'),
         ('16-8 generator drops the CLI writes from ask (blocks regenerated)', m_gen_cli_writes_dropped, 'rules'),
         ('16-9 tool-map.md no longer names a CLI build command', m_toolmap_cli_drift, 'rules'),
+        ('16-10 generator drops the upper-case tool-slug forms (blocks regenerated)', m_gen_upper_dropped, 'rules'),
     ]:
         d = copy_repo()
         fn(d)
