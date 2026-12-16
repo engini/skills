@@ -301,14 +301,16 @@ def _tables_path(words):
 
 def _public_create(rest):
     """`engini tables create` that makes the table public, or whose body it cannot read: `--public`, a body naming
-    isPublic, or a body from a file or stdin (`@path`, `-`)."""
+    isPublic, a body from a file or stdin (`@path`, `-`), or one built from a variable, a substitution or a unicode
+    escape (`$`, a backtick, `\\u`), which could spell isPublic."""
     for i, t in enumerate(rest):
         low = t.lower()
         if low == '--public' or low.startswith('--public='):
             return True
         body = t[len('--body='):] if low.startswith('--body=') else (
             rest[i + 1] if low == '--body' and i + 1 < len(rest) else None)
-        if body is not None and (body.startswith('@') or body == '-' or 'ispublic' in body.lower()):
+        if body is not None and (body.startswith('@') or body == '-' or 'ispublic' in body.lower()
+                                 or re.search(r'[$`]|\\u', body)):
             return True
     return False
 

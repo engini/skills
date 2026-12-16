@@ -71,10 +71,11 @@ engini tables access public
    `engini tables delete` does not exist in this CLI: a table is deleted in the Engini app. Say so if asked.
    **Making a table public counts as an access change:** create a table private (no `--public`, no `isPublic` in
    `--body`), and set it public only when the user asks for exactly that, with `engini tables access public`. The
-   guard asks about a `tables create` carrying `--public` or `isPublic`, or a body it cannot read (`@file`, `-`), so
-   create a table with an inline `--body`.
+   guard asks about a `tables create` carrying `--public` or `isPublic`, or a body it cannot read (`@file`, `-`, a
+   `$` variable or substitution, a `\u` escape), so create a table with an inline `--body`.
 4. **No bulk change without a filter.** `update-by-filter`, `delete-by-filter` and a `batch` row with `filters`
-   always carry a `where` (the CLI refuses an empty one). Never page through a whole table to change every record.
+   always carry a `where` (the API refuses an empty one on `update-by-filter` and `delete-by-filter`). Never page
+   through a whole table to change every record.
 5. **A write can start automations.** A record create, update or delete can trigger the workflows that the table
    starts. When the user's table has such workflows, say so in the proposal.
 6. **Comments are posted as the user.** `comments add|reply|edit` write under the logged-in user's name; `edit` and

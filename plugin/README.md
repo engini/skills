@@ -265,7 +265,8 @@ Codex they are all there is.
   key; this is the widest control by far.
 - The `ask` rules make Claude Code ask **you**, outside the conversation, before every create or update (`engini
   workflows create|update`), before each of the four never-verbs and their CLI forms, before every `engini tables`
-  delete and access change (tables writes need no prompt: the skill proposes them first), and before the key-handling commands (`engini login`, `engini connect`, `engini connections
+  delete and access change (tables writes need no prompt: the skill proposes them first; only the Claude Code guard
+  asks about a `tables create` that makes a table public - these rules cannot see `--public` or `isPublic`), and before the key-handling commands (`engini login`, `engini connect`, `engini connections
   create|update|delete`, `engini connections auth-providers create|update`, `engini login --api-key`) - the approvals
   the model cannot give itself. With Flo's guard installed those last commands are refused outright when the agent
   runs them, so the `ask` rule is what applies when the guard is not installed; in Codex, which has no guard, the rules
