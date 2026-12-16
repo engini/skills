@@ -496,6 +496,9 @@ A trigger has two independent gates, and a plan can set either, both or neither:
   the referencing step - the trigger, earlier steps in the same branch, or a block it sits inside
   (`FORWARD_REFERENCE`) - and has an output (`REFERENCE_NO_OUTPUT`; variables and loops count as having one).
 - Path characters: letters, digits, and `space _ > . [ ] : ! @ # $ % ~ ? -` (`INVALID_REFERENCE` otherwise).
+- **Paths are case-sensitive at run time.** Every segment must match the output's field name exactly, including case
+  (`ConnectionId` is not `connectionId`): a wrong case fails the run with "Can't resolve field". Copy field names
+  from the step's output schema, never from memory or from another step.
 - A path root not in the step's known output is `UNKNOWN_OUTPUT_PATH` - a **warning** (outputs can be dynamic). Read
   the output schema and fix it anyway unless you know the field is dynamic.
 - Failure paths and branches: a step in a `switch` case or `default`, or in an `onFailure`, sees the steps before the
