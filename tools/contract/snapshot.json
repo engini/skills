@@ -12,7 +12,28 @@
         "baseWorkflowId",
         "plan"
       ],
-      "schema_sha256": "c1763078dc22a1d62a6722fad55ed98ab86cb27fc66fb01f00d004eaf766d77d"
+      "schema_sha256": "8ae6b2a7f51b439cd822199caaf75314d24d0e05a7d94721b5f3ca46238807dd"
+    },
+    "engini_workflows_create_template_from_plan": {
+      "description": "Create Template From Plan",
+      "is_deprecated": false,
+      "properties": [
+        "categoryIds",
+        "department",
+        "description",
+        "howItWorks",
+        "name",
+        "plan",
+        "setupMinutes",
+        "shortDescription",
+        "tags"
+      ],
+      "required": [
+        "description",
+        "name",
+        "plan"
+      ],
+      "schema_sha256": "c91007e8d86ab3fb21ec43c44b67eb6c4053522e748dc788b70205067727fa46"
     },
     "engini_workflows_create_workflow_from_plan": {
       "description": "Create Workflow From Plan",
@@ -25,7 +46,7 @@
         "folderId",
         "plan"
       ],
-      "schema_sha256": "94eea284edbf2407fbda9769d3f10db9ace3364105e40e401e62adde173ebd09"
+      "schema_sha256": "82530d6bf032e88f518d447c33a20d0cf6493acab26b827bc5dfc5c743b2f06d"
     },
     "engini_workflows_delete_workflow": {
       "description": "Delete Workflow",
@@ -36,7 +57,7 @@
       "required": [
         "workflowId"
       ],
-      "schema_sha256": "c4d8cd6ba551b196a2bbf525a37259cae1a38fc1b8986d73912c85df9ec19fd9"
+      "schema_sha256": "e45cc023c560094b9813f26d5cbf44564960d1e260c2079e43432d2dd6a14409"
     },
     "engini_workflows_enable_or_disable_workflow": {
       "description": "Enable or Disable Workflow",
@@ -49,13 +70,14 @@
         "enabled",
         "workflowId"
       ],
-      "schema_sha256": "9822fb5529b26db975c4d1e9ce65717d36d4da75aa8cc18fd3cf1fa53472bd09"
+      "schema_sha256": "5948db9d5f0bfd6520410482067b6dc4adfb4c1c35e1e6924b5055863d166db0"
     },
     "engini_workflows_get_builder_field_options": {
       "description": "Get Builder Field Options",
       "is_deprecated": false,
       "properties": [
         "connectionId",
+        "dependsOnJson",
         "field",
         "kind",
         "slug"
@@ -65,7 +87,7 @@
         "field",
         "slug"
       ],
-      "schema_sha256": "d9c07f44d3bde8f31a0c3313525bd7da7c56279dc5484f84fe7891921ba617f1"
+      "schema_sha256": "7a2e6e670b8e29145e35f67c817789422a3fbe406b87f91f12b79e657d32b728"
     },
     "engini_workflows_get_builder_tool_schema": {
       "description": "Get Builder Tool Schema",
@@ -73,12 +95,13 @@
       "properties": [
         "connectionId",
         "kind",
+        "selectedJson",
         "slug"
       ],
       "required": [
         "slug"
       ],
-      "schema_sha256": "7cf5af0492d5a28273fe048db4ca1999a9244499a14dbd2fda0bf7a22dab1a45"
+      "schema_sha256": "8fd5cff2ad823ff12de16bf9439d9994f099aad7a69e830cbce1d265030020ff"
     },
     "engini_workflows_get_connections": {
       "description": "Get Connections",
@@ -98,7 +121,7 @@
       "required": [
         "executionId"
       ],
-      "schema_sha256": "8eba2e869161817be7e4a9642c11b90972f5a1393a55cc26552ce0385e502775"
+      "schema_sha256": "098bf65b69175d7011ff7bc5434e1b32f194681ff4f31d93409fac47ea2b8697"
     },
     "engini_workflows_get_execution_log": {
       "description": "Get Execution Log",
@@ -109,7 +132,7 @@
       "required": [
         "executionId"
       ],
-      "schema_sha256": "b2052cb722b3a5fbf5171820e2b30f2d178dc7fd533991e8063c86cdbb379775"
+      "schema_sha256": "56a977098b9b307630ee157ef72304cbe179392e7d696a967eec317d6c85f24b"
     },
     "engini_workflows_get_execution_step_data": {
       "description": "Get Execution Step Data",
@@ -129,7 +152,7 @@
         "executionId",
         "stepNo"
       ],
-      "schema_sha256": "6c795bb4ca030288098475514df8c85321c28fa8f9337ad8bb04f90c531cc5c7"
+      "schema_sha256": "1d03cec159d9af1df61798bbb54168ff98c7d41119b74a09bc5c38633b158d1e"
     },
     "engini_workflows_get_executions": {
       "description": "Get Executions",
@@ -154,7 +177,7 @@
         "workflowId"
       ],
       "required": [],
-      "schema_sha256": "ce64406f06ab70f182494388a13817e592c1393f047a9dd33d899a67d9c6a5ad"
+      "schema_sha256": "4b2903aa9e0b5de1879ae4f47612a4cba6cfc6da09695d03115884226e1037fe"
     },
     "engini_workflows_get_folders": {
       "description": "Get Folders",
@@ -168,7 +191,14 @@
         "type"
       ],
       "required": [],
-      "schema_sha256": "78d33f970b1ae671318b86581b75b1d0a0908ebe10a785fa53a0e4f2fb6a9931"
+      "schema_sha256": "3a7ad9afeb64f4febb70f2684d9f04c72eafa05cb47f85aa83c7fd8090b972f8"
+    },
+    "engini_workflows_get_template_categories": {
+      "description": "Get Template Categories",
+      "is_deprecated": false,
+      "properties": [],
+      "required": [],
+      "schema_sha256": "4f24d58fa7bf10951788725e4e149ea42969de6e399afa58c44283c46d02d19c"
     },
     "engini_workflows_get_workflow": {
       "description": "Get Workflow",
@@ -179,7 +209,7 @@
       "required": [
         "workflowId"
       ],
-      "schema_sha256": "83a35355cf4423d3174a32d1fdc690c06981447ece64ae2b8e9769e338539df5"
+      "schema_sha256": "0d13612c02c9fe2f8ff46561f85e11195eb98acdf9c2357d61bfce028503b3b6"
     },
     "engini_workflows_get_workflow_plan": {
       "description": "Get Workflow Plan",
@@ -190,7 +220,7 @@
       "required": [
         "workflowId"
       ],
-      "schema_sha256": "59a6e025573e3376da158b67c749b1898cc8b31f39377c9db79c4d4be94327d9"
+      "schema_sha256": "5fc4a8db115622ec583ffa74a77d876e2c518507cd41aea331b97f0a2114dbee"
     },
     "engini_workflows_get_workflow_revisions": {
       "description": "Get Workflow Revisions",
@@ -209,7 +239,7 @@
       "required": [
         "workflowId"
       ],
-      "schema_sha256": "725468d8b3d1621443c67ed248eb68dcda0fb781598a0b6d7712c2fec1cf4ba9"
+      "schema_sha256": "6a53557bcb7a58e8732ff7114642dc0d37f430c0b7acb8dfdbbbfae9a217d09d"
     },
     "engini_workflows_get_workflows": {
       "description": "Get Workflows",
@@ -238,7 +268,7 @@
         "workflowId"
       ],
       "required": [],
-      "schema_sha256": "daf96b1a7e8b58a1cd6ce11d7cf3ee1f844f152e82dc1054b7b17bb72baf525a"
+      "schema_sha256": "b583ad5e9ec30c7d00058d7d50e091d7f604e684c25b12a6773486900be32bdb"
     },
     "engini_workflows_list_builder_connections": {
       "description": "List Builder Connections",
@@ -249,7 +279,49 @@
       "required": [
         "app"
       ],
-      "schema_sha256": "5f9af7079e78a4bbfe013c57e3b6645414e80c385ec9e953fb2f400c9bd53308"
+      "schema_sha256": "9fe70d6454ee7adf6effb23dceb3007eff15a65d4b33832a77732b228bdfbd6d"
+    },
+    "engini_workflows_preview_template_from_plan": {
+      "description": "Preview Template From Plan",
+      "is_deprecated": false,
+      "properties": [
+        "categoryIds",
+        "department",
+        "description",
+        "howItWorks",
+        "name",
+        "plan",
+        "setupMinutes",
+        "shortDescription",
+        "tags"
+      ],
+      "required": [
+        "description",
+        "name",
+        "plan"
+      ],
+      "schema_sha256": "af48e834cf7333d7661f7d035c77a1e102179841ebaf3b8fdeae091895d055da"
+    },
+    "engini_workflows_preview_template_submission": {
+      "description": "Preview Template Submission",
+      "is_deprecated": false,
+      "properties": [
+        "categoryIds",
+        "department",
+        "description",
+        "howItWorks",
+        "name",
+        "setupMinutes",
+        "shortDescription",
+        "tags",
+        "workflowId"
+      ],
+      "required": [
+        "description",
+        "name",
+        "workflowId"
+      ],
+      "schema_sha256": "bc04f283d4a7b46de1baf539c510fddb441d84fe25b793223a1b91bc5142e607"
     },
     "engini_workflows_rerun_execution": {
       "description": "Rerun Execution",
@@ -260,7 +332,7 @@
       "required": [
         "executionId"
       ],
-      "schema_sha256": "65a26210982ed0d91ff38adfe33c20d59fbebb2cd209f0d042995de69c27376f"
+      "schema_sha256": "9e99c6d2c75c205cf8c228dd8c91735e93ed269aee90d85e261ed35cf37bf417"
     },
     "engini_workflows_run_workflow": {
       "description": "Run Workflow",
@@ -273,7 +345,7 @@
         "body",
         "workflowId"
       ],
-      "schema_sha256": "3e70e8709326436344b8fe8c87d70759edb79483371354f8f7ecde7c59e87d2d"
+      "schema_sha256": "9368eee9d607cd8af02bcef00a6ad057606abe4d568d5c880f98c1e9b52f4cc3"
     },
     "engini_workflows_search_builder_catalog": {
       "description": "Search Builder Catalog",
@@ -287,10 +359,44 @@
       "required": [
         "app",
         "kind",
-        "q",
-        "top"
+        "q"
       ],
-      "schema_sha256": "e665c71b52b904e514aef9ba32e3bad37fa494b1d6dc87fc542dc41ba9a5bc94"
+      "schema_sha256": "153121aced526d91bfe519ff2e7070eb939cc841c628b943d3549f00ce793f93"
+    },
+    "engini_workflows_search_templates": {
+      "description": "Get Templates",
+      "is_deprecated": false,
+      "properties": [
+        "apps",
+        "search",
+        "take"
+      ],
+      "required": [
+        "apps",
+        "search"
+      ],
+      "schema_sha256": "bc2161365c5281dd087e93ce8dd0ccadea82ec66a5ce0e9d8c2d4cc5607d88d6"
+    },
+    "engini_workflows_submit_workflow_as_template": {
+      "description": "Submit Workflow As Template",
+      "is_deprecated": false,
+      "properties": [
+        "categoryIds",
+        "department",
+        "description",
+        "howItWorks",
+        "name",
+        "setupMinutes",
+        "shortDescription",
+        "tags",
+        "workflowId"
+      ],
+      "required": [
+        "description",
+        "name",
+        "workflowId"
+      ],
+      "schema_sha256": "f631600687aabaae483390edbc039df74068758c2bc56d02209b5b897121f08d"
     },
     "engini_workflows_update_workflow_from_plan": {
       "description": "Update Workflow From Plan",
@@ -305,7 +411,7 @@
         "plan",
         "workflowId"
       ],
-      "schema_sha256": "f2ef3fd0607e38bdf8f08bb89d6e2668d62d47119c36a4d5099ca9f83920a011"
+      "schema_sha256": "b19156d73a6fdb6c7261d957ba865d2c3784448dbd5969b0c7cdbf271fc03472"
     }
   }
 }

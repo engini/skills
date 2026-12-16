@@ -53,10 +53,16 @@ def skill_block(r):
             + '\n'.join(r['never_verbs']) + '\n```\n')
 
 
+def both_cases(slugs):
+    """Each slug as rules.json spells it and upper-cased, as the server now lists it. The server resolves a slug in any
+    case, but the settings and Codex rules match the command text literally."""
+    return [v for s in slugs for v in (s, s.upper())]
+
+
 def readme_block(r):
-    calls = (['Bash(engini tools call %s:*)' % s for s in r['never_verbs']]
+    calls = (['Bash(engini tools call %s:*)' % s for s in both_cases(r['never_verbs'])]
              + ['Bash(engini %s:*)' % ' '.join(c) for c in r['cli_never_commands']])
-    writes = (['Bash(engini tools call %s:*)' % s for s in r['write_verbs_ask']]
+    writes = (['Bash(engini tools call %s:*)' % s for s in both_cases(r['write_verbs_ask'])]
               + ['Bash(engini %s:*)' % ' '.join(c) for c in r['cli_write_ask']])
     raw = ['Bash(engini %s:*)' % ' '.join(c) for c in r['raw_key_commands']] + ['Bash(engini login --api-key:*)']
     # ask, not deny: the user is asked every time. (With the hook installed it still refuses the raw-key commands
@@ -72,11 +78,11 @@ def readme_block(r):
     ]
     settings = {'permissions': {'allow': ['Bash(engini:*)'], 'ask': ask, 'deny': deny}}
     rules = ['# Flo: a prompt before every write, before the four never-verbs and before the raw-key commands (decline those and run them yourself).']
-    for s in r['write_verbs_ask']:
+    for s in both_cases(r['write_verbs_ask']):
         rules.append('prefix_rule(pattern = ["engini", "tools", "call", "%s"], decision = "prompt")' % s)
     for c in r['cli_write_ask']:
         rules.append('prefix_rule(pattern = %s, decision = "prompt")' % json.dumps(['engini'] + list(c)))
-    for s in r['never_verbs']:
+    for s in both_cases(r['never_verbs']):
         rules.append('prefix_rule(pattern = ["engini", "tools", "call", "%s"], decision = "prompt", '
                      'justification = "Flo calls this only when you asked for exactly this action on this workflow")' % s)
     for c in r['cli_never_commands']:

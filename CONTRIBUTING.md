@@ -58,7 +58,7 @@ work on `main` reaches nobody until a release moves the pin.
 ```bash
 python3 tools/generate.py --check      # generated blocks current
 python3 tools/rules-check.py           # never-verbs (and CLI forms) in the SKILL body + README settings block (ask, not deny), tool-map drift (CLI commands too), 15 HTTP codes in TROUBLESHOOTING
-python3 tools/hook-selftest.py         # ~290 rows (allow / ask / deny), the hook's JSON output, open-on-purpose rows, 2 MB timing, the CLI verb lists, the 21-slug contract snapshot
+python3 tools/hook-selftest.py         # ~290 rows (allow / ask / deny), the hook's JSON output, open-on-purpose rows, 2 MB timing, the CLI verb lists, the contract snapshot (every engini_workflows slug)
 bash tools/scrub-check.sh              # leak check over the WHOLE repo (generic shapes, see below); --commits RANGE adds commits
 python3 tools/scrub-literals.py        # the private term list from $SCRUB_DENYLIST (skips with a notice when unset)
 bash tools/adapter-check.sh            # adapters hash to their templates; one skill dir; no symlinks
@@ -175,6 +175,6 @@ skill (not yet run - no Codex on the build machine).
 
 What can actually break installed customers is the **server contract**: `tools/contract-check.py` (daily in
 `contract-check.yml`) diffs `engini tools list/get` for the `engini_workflows` tools against
-`tools/contract/snapshot.json`, read-only, and fails when a never-verb disappears or is renamed - the one drift that
+`tools/contract/snapshot.json`, read-only, compares slugs lower-cased (the server lists them upper-case and resolves any case), and fails when a never-verb disappears or is renamed - the one drift that
 turns the guard's ask into a silent no-op. Everything else it reports as info. Update the snapshot with
 `python3 tools/contract-check.py --update` in a reviewed PR.

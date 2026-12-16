@@ -9,6 +9,8 @@
   every raw-key command, keeps the key-read rules as deny (Claude settings JSON parsed), and the Codex rules prompt
   (never forbid) for all of them, the raw-key ones with a justification that tells the user to decline and run them
   in their own terminal (Codex has no hook, so these rules are its only layer there);
+- each never-verb and tool write is asked (Claude) and prompted (Codex) in both spellings, as rules.json has it and
+  upper-cased (the server lists slugs upper-case and resolves any case; the rules match text literally);
 - tool-map.md section 1 names every `engini workflows|executions <verb>` Flo uses (CLI drift);
 - tool-map.md section 2 and agent-rules.md still name each never-verb, and say Flo calls it only when the user asks;
 - SKILL.md and agent-rules.md tell Flo to hand key-handling commands to the user's own terminal, never to `!`;
@@ -69,7 +71,7 @@ def main(argv):
     ask, deny = perms.get('ask', []), perms.get('deny', [])
     m = re.search(r'```python\n(.*?)\n```', b, re.S)
     codex = m.group(1) if m else ''
-    for s in never:
+    for s in [v for n in never for v in (n, n.upper())] + [v for w in rules['write_verbs_ask'] for v in (w, w.upper())]:
         rule = 'Bash(engini tools call %s:*)' % s
         if rule not in ask:
             fails.append('README settings block: Claude snippet does not ask for %s' % s)
