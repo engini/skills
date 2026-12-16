@@ -13,6 +13,7 @@ work on `main` reaches nobody until a release moves the pin.
 |---|---|
 | `plugin/` | the plugin both tools install (only this directory is fetched, at the pinned tag) |
 | `plugin/skills/build-engini-workflow/` | the shared core: `SKILL.md` + `references/**`, one copy for Claude Code and Codex |
+| `plugin/skills/engini-tables/` | the Tables skill: `SKILL.md` (rules, generated ask block) + `references/commands.md` (every `engini tables` command it uses). No agent and no adapter: both tools load it from `skills/` |
 | `plugin/agents/flo.md`, `plugin/.claude-plugin/plugin.json` | Claude Code adapter (frontmatter + a pointer, max 40 lines); the manifest declares `hooks` |
 | `plugin/.codex/agents/flo.toml`, `plugin/.codex-plugin/plugin.json` | Codex adapter (a pointer, max 40 lines, no `model`) |
 | `plugin/hooks/claude-hooks.json`, `plugin/hooks/deny-never-verbs.py` | the Claude Code guard hook. **Not** `hooks/hooks.json`: that name is both tools' default discovery path and would ship an unprobed Codex hook (Codex gets no hook) |
@@ -35,6 +36,11 @@ work on `main` reaches nobody until a release moves the pin.
 - **The heavy content exists once.** Rules live in `SKILL.md` (what must hold even unread) and
   `references/agent-rules.md` (the full set). Adapters point at the skill; they never paraphrase a rule
   (`tools/adapter-check.sh` hashes each adapter against a fixed template).
+- **The `engini tables` commands follow the same pattern** (`tables_known`, `tables_ask`, `tables_writes` in
+  `tools/rules.json`): the hook asks about any tables command path that is not known (the deletes and access changes
+  are left out on purpose, so a delete a later CLI adds is asked about too), the settings and Codex ask before every
+  tables delete and access change but never before a write (the skill proposes writes; a prompt on each was too
+  noisy), and `rules-check.py` requires `references/commands.md` to name every known path. A new `engini tables` verb is a rules.json change plus a commands.md row.
 - **What the hook refuses or asks about is defined once, in `tools/rules.json`.** The four `never_verbs` and their
   CLI forms (`cli_never_commands`) **ask** the user (the hook's `ask` decision, the settings `ask` list, Codex
   `prompt`); the hook also asks about any `engini workflows|executions` verb outside `cli_known_verbs`; the `raw_key_*` commands are **refused**
