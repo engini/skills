@@ -8,7 +8,8 @@ or deny (the agent is refused). Exit 1 on any failure, naming the row.
 Also: the hook's stdout carries the right permissionDecision, a 2 MB input returns in under 1 s, against
 tools/contract/snapshot.json `tools call` asks for exactly the never-verbs in tools/rules.json and is allowed for
 every other live slug, and every `engini workflows|executions` command in rules.json's cli_never_commands asks while
-every verb in cli_known_verbs passes.
+every verb in cli_known_verbs passes; every `engini tables` command in tables_ask asks while every path in
+tables_known passes.
 """
 import importlib.util
 import json
@@ -331,6 +332,58 @@ ROWS = [
     ('allow', '1c', 'CLI shipped shape via npx at a version', B(CLI_SHIPPED.replace('engini workflows', 'npx @engini/cli@1.4.0 workflows', 1)), None),
     ('allow', '1c', 'CLI shipped shape, command after EOF', B(CLI_SHIPPED + '\necho done'), None),
     ('allow', '1c', 'git log --grep workflows', B('git log --grep "workflows"'), None),
+    # the tables skill's reads and writes, as it writes them; its deletes and access changes ask
+    ('allow', '1t', 'tables list', B("engini tables list --name 'lead' --json"), None),
+    ('allow', '1t', 'tables schema', B('engini tables schema <table_id>'), None),
+    ('allow', '1t', 'tables --help', B('engini tables --help'), None),
+    ('allow', '1t', 'bare tables group', B('engini tables'), None),
+    ('allow', '1t', 'bare records group', B('engini tables records'), None),
+    ('allow', '1t', 'tables help records', B('engini tables help records'), None),
+    ('allow', '1t', 'records query', B("""engini tables records query <table_id> --body '{"where":[{"fieldName":"Text1","operator":"eq","value":"ann@example.com"}],"top":10}'"""), None),
+    ('allow', '1t', 'records create --column-names', B("""engini tables records create <table_id> --column-names --body '{"Owner":"Ann","Stage":"Won"}'"""), None),
+    # fail closed: a quoted value is scanned as commands too, so a body that names a delete asks
+    ('ask', '1t', 'records update, body names a delete', B("""engini tables records update <table_id> 5 --body '{"Text1":"never run engini tables records delete"}' --dry-run"""), 'tables'),
+    ('allow', '1t', 'records update-by-filter', B("""engini tables records update-by-filter <table_id> --body '{"where":[{"fieldName":"Text2","operator":"eq","value":"Open"}],"values":{"Text2":"Closed"}}'"""), None),
+    ('allow', '1t', 'records batch create from a file', B('engini tables records batch create <table_id> --body @rows.json'), None),
+    ('allow', '1t', 'comments add --html mention', B("""engini tables comments add <table_id> 5 --html '<p><span class="eng-mention" data-user-id="7">@Ann Lee</span> please review</p>'"""), None),
+    ('allow', '1t', 'comments react', B('engini tables comments react <table_id> 5 9 "+1"'), None),
+    ('allow', '1t', 'files upload', B('engini tables files upload <table_id> 5 --column File1 --file ./spec.pdf'), None),
+    ('allow', '1t', 'files download', B('engini tables files download <table_id> 5 <file_id> -o ./spec.pdf'), None),
+    ('allow', '1t', 'access list', B('engini tables access list <table_id> --json'), None),
+    ('allow', '1t', 'tables create', B("""engini tables create --name Leads --body '{"columns":[{"name":"Email","type":"text"}]}'"""), None),
+    ('allow', '1t', 'tables via npx at a version', B('npx @engini/cli@0.41.0 tables records get <table_id> 5'), None),
+    ('ask', '1t', 'records delete', B('engini tables records delete <table_id> 5'), 'tables'),
+    ('ask', '1t', 'records delete --dry-run', B('engini tables records delete <table_id> 5 --dry-run'), 'tables'),
+    ('ask', '1t', 'records delete-by-filter', B("""engini tables records delete-by-filter <table_id> --body '{"where":[{"fieldName":"Text2","operator":"eq","value":"Open"}]}'"""), 'tables'),
+    ('ask', '1t', 'records batch delete', B('engini tables records batch delete <table_id> --body @rows.json'), 'tables'),
+    ('ask', '1t', 'columns delete --force', B('engini tables columns delete <table_id> Text1 --force'), 'tables'),
+    ('ask', '1t', 'views delete', B('engini tables views delete <table_id> <view_id>'), 'tables'),
+    ('ask', '1t', 'comments delete', B('engini tables comments delete <table_id> 5 9'), 'tables'),
+    ('ask', '1t', 'table delete (no such command yet)', B('engini tables delete <table_id>'), 'tables'),
+    ('ask', '1t', 'access public on', B('engini tables access public <table_id> on'), 'tables'),
+    ('ask', '1t', 'access grant', B('engini tables access grant <table_id> ann@example.com --role member'), 'tables'),
+    ('ask', '1t', 'deprecated attach-link', B('engini tables files attach-link <table_id> 5 --column File1 --url https://example.com/a'), 'tables'),
+    ('ask', '1t', 'root --profile before tables delete', B('engini --profile prod tables records delete <table_id> 5'), 'tables'),
+    ('ask', '1t', 'root --profile before access public', B('engini --profile prod tables access public <table_id> on'), 'tables'),
+    ('ask', '1c', 'root --profile before workflows delete', B('engini --profile prod workflows delete 42'), 'never'),
+    ('ask', '1c', 'root --PROFILE before workflows run', B('engini --PROFILE prod workflows run 42'), 'never'),
+    ('deny', '2', 'root --profile before login key', B('engini --profile prod login key'), 'rawkey'),
+    ('deny', '2', 'root --profile before connect', B('engini --profile prod connect engini_workflows'), 'rawkey'),
+    ('allow', '1t', 'root --profile before a tables read', B('engini --profile prod tables records get <table_id> 5'), None),
+    ('allow', '1t', '--profile after the verb', B('engini tables records update <table_id> 5 --profile prod --body \'{"Text1":"x"}\''), None),
+    ('allow', '1c', 'root --profile before a workflows read', B('engini --profile prod workflows list --all'), None),
+    ('ask', '1t', 'tables create --public', B('engini tables create --name Leads --public'), 'tables'),
+    ('ask', '1t', 'tables create, isPublic in the body', B("""engini tables create --name Leads --body '{"isPublic":true}'"""), 'tables'),
+    ('ask', '1t', 'tables create --body=, isPublic', B("""engini tables create --body='{"name":"Leads","isPublic":true}'"""), 'tables'),
+    ('ask', '1t', 'tables create, body from a file', B('engini tables create --name Leads --body @table.json'), 'tables'),
+    ('allow', '1t', 'records create, body from a file', B('engini tables records create <table_id> --body @values.json'), None),
+    ('deny', '2', 'a comment naming a raw-key command is refused', B("engini tables comments add <table_id> 5 --text 'run engini connect first'"), 'rawkey'),
+    ('ask', '1t', 'flag value before the verb', B('engini tables records --profile p delete <table_id> 5'), 'tables'),
+    ('ask', '1t', 'delete after a read in one call', B('engini tables records get <table_id> 5 && engini tables records delete <table_id> 5'), 'tables'),
+    ('ask', '1t', 'delete via npx', B('npx @engini/cli tables records delete <table_id> 5'), 'tables'),
+    ('ask', '1t', 'tables verb from a variable', B('engini tables records $VERB <table_id> 5'), 'unreadable'),
+    ('ask', '1t', 'tables verb from a substitution', B('engini tables $(echo records) delete <table_id> 5'), 'unreadable'),
+    ('ask', '1t', 'delete in a --body - heredoc body', B("engini tables records create <table_id> --body - <<'EOF'\n{\"Text1\":\"x\"}\nengini tables records delete <table_id> 5\nEOF"), 'tables'),
     ('allow', '2', 'connections list', B('engini connections list --json'), None),
     ('allow', '2', 'connections get', B('engini connections get 3 --json'), None),
     ('allow', '2', 'connections list scoped', B('engini connections list --application engini_workflows --json'), None),
@@ -376,7 +429,8 @@ OPEN_ON_PURPOSE = [
 
 KINDS = {'never': 'R_NEVER', 'unreadable': 'R_UNREADABLE', 'rawkey': 'R_RAW_KEY', 'keyread': 'R_KEY_READ',
          'self': 'R_SELF', 'bad': 'R_BAD_INPUT', 'settings': 'R_SETTINGS', 'cmd': 'R_SETTINGS_CMD',
-         'off': 'R_SETTINGS_OFF', 'unchecked': 'R_SETTINGS_UNCHECKED', 'shell': 'R_SETTINGS_SHELL'}
+         'off': 'R_SETTINGS_OFF', 'unchecked': 'R_SETTINGS_UNCHECKED', 'shell': 'R_SETTINGS_SHELL',
+         'tables': 'R_TABLES'}
 
 
 def load(path):
@@ -611,6 +665,8 @@ def wire_fails(hook_path):
             ('never-verb + raw key', B('engini tools call engini_workflows_run_workflow --args - ; engini connect x'), 'deny'),
             ('allowed command', B('engini whoami --json'), None),
             ('CLI never-verb', B('engini workflows delete 42'), 'ask'),
+            ('tables delete', B('engini tables records delete <table_id> 5'), 'ask'),
+            ('tables write', B('engini tables records update <table_id> 5 --body @values.json'), None),
             ('CLI shipped create', B(CLI_SHIPPED), None),
             ('project settings Write', json.dumps({'tool_name': 'Write', 'tool_input': {'file_path': '.claude/settings.json', 'content': '{}'},
                                                    'cwd': wire_cwd, 'permission_mode': 'default'}), 'ask'),
@@ -662,12 +718,15 @@ def reason_fails(h):
             fails.append('_account_home is not the OS account home')
     except (ImportError, KeyError):
         pass
-    for name in ('R_NEVER', 'R_UNREADABLE', 'R_SETTINGS', 'R_SETTINGS_CMD'):
+    for name in ('R_NEVER', 'R_UNREADABLE', 'R_SETTINGS', 'R_SETTINGS_CMD', 'R_TABLES'):
         t = getattr(h, name)
         if not t.startswith(h.ASK_TOKEN) or 'Approve only if' not in t or h.DENY_TOKEN in t:
             fails.append('%s is not a plain ask reason' % name)
-    if set(h.ASK_REASONS) != {h.R_NEVER, h.R_UNREADABLE, h.R_SETTINGS, h.R_SETTINGS_CMD}:
-        fails.append('ASK_REASONS is not exactly {R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD}')
+    if set(h.ASK_REASONS) != {h.R_NEVER, h.R_UNREADABLE, h.R_SETTINGS, h.R_SETTINGS_CMD, h.R_TABLES}:
+        fails.append('ASK_REASONS is not exactly {R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_TABLES}')
+    for need in ('deletes', 'who may open a table', 'exactly that action'):
+        if need not in h.R_TABLES:
+            fails.append('R_TABLES lost %r' % need)
     return fails
 
 
@@ -725,6 +784,33 @@ def run(hook_path, quiet=False):
     for c in rules['cli_write_ask']:
         if c[1] not in rules['cli_known_verbs'].get(c[0], []):
             fails.append('cli write %s is not a known verb (the hook would ask on every write)' % ' '.join(c))
+    # the tables group: every tables_ask command asks, every known path (writes included) passes, and the two lists
+    # never overlap
+    known = rules['tables_known']
+
+    def leaves(path):
+        for v in known.get(path, []):
+            sub = path + ' ' + v
+            if sub in known:
+                yield from leaves(sub)
+            else:
+                yield sub
+
+    def is_known(c):
+        return c[-1] in known.get(' '.join(c[:-1]), [])
+    for c in rules['tables_ask']:
+        cli_rows += 1
+        if is_known(c):
+            fails.append('tables ask command %s is also a known path' % ' '.join(c))
+        if h.decide(B('engini %s <table_id> 5' % ' '.join(c))) != h.R_TABLES:
+            fails.append('tables ask command %s: not asked' % ' '.join(c))
+    for leaf in leaves('tables'):
+        cli_rows += 1
+        if h.decide(B('engini %s <table_id> 5' % leaf)) is not None:
+            fails.append('tables known path %s: not allowed' % leaf)
+    for c in rules['tables_writes']:
+        if not is_known(c):
+            fails.append('tables write %s is not a known path (the hook would ask on every write)' % ' '.join(c))
     # the contract snapshot (every engini_workflows slug, lower-cased and upper-cased): asked for exactly the never-verbs, allowed for the rest
     never = set(rules['never_verbs'])
     with open(os.path.join(ROOT, 'tools/contract/snapshot.json'), encoding='utf-8') as f:

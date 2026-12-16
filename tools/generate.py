@@ -4,7 +4,8 @@
   python3 tools/generate.py           rewrite the generated blocks in place
   python3 tools/generate.py --check   exit 1 and name each stale file (CI)
 
-Generated blocks: the hook's constant block, the SKILL.md never-verb block, and the plugin README never list and settings block.
+Generated blocks: the hook's constant block, the SKILL.md never-verb block, the engini-tables SKILL.md ask block, and the
+plugin README never list and settings block.
 """
 import json
 import os
@@ -14,6 +15,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOOK = 'plugin/hooks/deny-never-verbs.py'
 SKILL = 'plugin/skills/build-engini-workflow/SKILL.md'
+TABLES_SKILL = 'plugin/skills/engini-tables/SKILL.md'
 README = 'plugin/README.md'
 
 
@@ -29,6 +31,8 @@ def hook_block(r):
         'NEVER_VERBS = frozenset(%r)' % sorted(r['never_verbs']),
         'CALL_VALUE_FLAGS = frozenset(%r)' % sorted(r['call_value_flags']),
         'CLI_KNOWN = {%s}' % ', '.join('%r: frozenset(%r)' % (g, sorted(v)) for g, v in sorted(r['cli_known_verbs'].items())),
+        'TABLES_KNOWN = {%s}' % ', '.join('%r: frozenset(%r)' % (p, sorted(v)) for p, v in sorted(r['tables_known'].items())),
+        'CLI_ROOT_VALUE_FLAGS = frozenset(%r)' % sorted(r['cli_root_value_flags']),
         'CLI_STDIN_VERBS = frozenset(%r)' % sorted(r['cli_stdin_verbs']),
         'CLI_STDIN_VALUE_FLAGS = frozenset(%r)' % sorted(r['cli_stdin_value_flags']),
         'CLI_STDIN_BOOL_FLAGS = frozenset(%r)' % sorted(r['cli_stdin_bool_flags']),
@@ -59,11 +63,17 @@ def both_cases(slugs):
     return [v for s in slugs for v in (s, s.upper())]
 
 
+def tables_skill_block(r):
+    return ('<!-- generated from the rules source - do not edit by hand -->\n```text\n'
+            + '\n'.join('engini ' + ' '.join(c) for c in r['tables_ask']) + '\n```\n')
+
+
 def readme_block(r):
     calls = (['Bash(engini tools call %s:*)' % s for s in both_cases(r['never_verbs'])]
              + ['Bash(engini %s:*)' % ' '.join(c) for c in r['cli_never_commands']])
     writes = (['Bash(engini tools call %s:*)' % s for s in both_cases(r['write_verbs_ask'])]
               + ['Bash(engini %s:*)' % ' '.join(c) for c in r['cli_write_ask']])
+    calls += ['Bash(engini %s:*)' % ' '.join(c) for c in r['tables_ask']]
     raw = ['Bash(engini %s:*)' % ' '.join(c) for c in r['raw_key_commands']] + ['Bash(engini login --api-key:*)']
     # ask, not deny: the user is asked every time. (With the hook installed it still refuses the raw-key commands
     # when the agent runs them, and tells the agent to hand them to the user.)
@@ -89,6 +99,11 @@ def readme_block(r):
         rules.append('prefix_rule(pattern = %s, decision = "prompt", '
                      'justification = "Flo calls this only when you asked for exactly this action on this workflow")'
                      % json.dumps(['engini'] + list(c)))
+    rules.append('# Engini tables: a prompt before every delete or access change (writes need none: the skill proposes first).')
+    for c in r['tables_ask']:
+        rules.append('prefix_rule(pattern = %s, decision = "prompt", '
+                     'justification = "the skill runs this only when you asked for exactly this action on this table")'
+                     % json.dumps(['engini'] + list(c)))
     for c in r['raw_key_commands']:
         rules.append('prefix_rule(pattern = %s, decision = "prompt", '
                      'justification = "takes or stores a raw API key - decline this, run it in your own terminal outside Codex, never paste the key into the chat")'
@@ -108,6 +123,7 @@ TARGETS = [
     (HOOK, '# BEGIN GENERATED from tools/rules.json by tools/generate.py - do not edit by hand\n',
      '# END GENERATED\n', hook_block),
     (SKILL, '<!-- flo:never-verbs:begin -->\n', '<!-- flo:never-verbs:end -->\n', skill_block),
+    (TABLES_SKILL, '<!-- tables:ask:begin -->\n', '<!-- tables:ask:end -->\n', tables_skill_block),
     (README, '<!-- flo:deny-block:begin -->\n', '<!-- flo:deny-block:end -->\n', readme_block),
     (README, '<!-- flo:never-list:begin -->\n', '<!-- flo:never-list:end -->\n', readme_list),
 ]

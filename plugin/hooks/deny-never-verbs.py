@@ -2,8 +2,9 @@
 """Flo guard - a Claude Code PreToolUse hook (Python 3.8+).
 
 Asks the user to confirm: the four never-verb `engini tools call` slugs (and any tool name it cannot read, which
-could be one of them), and any `engini workflows` / `engini executions` command whose verb is not one Flo builds or
-reads with (the CLI form a never-verb would take) or cannot be read. Refuses: the engini commands that take or store a raw API key (the refusal tells the agent to
+could be one of them), any `engini workflows` / `engini executions` command whose verb is not one Flo builds or
+reads with (the CLI form a never-verb would take) or cannot be read, and any `engini tables` command the tables skill
+does not read or write with (its deletes and access changes, or a word it cannot read). Refuses: the engini commands that take or store a raw API key (the refusal tells the agent to
 hand the command to the user's own terminal), reads of the engini CLI's stored login or key variables, and edits to
 this hook, the plugins folder or the home agent settings. A change to a project's own
 settings file through Edit/Write is asked about (refused when it touches the guard's own keys); the shell may only read
@@ -27,6 +28,8 @@ ASK_TOKEN = 'FLO-HOOK-ASK'
 NEVER_VERBS = frozenset(['engini_workflows_delete_workflow', 'engini_workflows_enable_or_disable_workflow', 'engini_workflows_rerun_execution', 'engini_workflows_run_workflow'])
 CALL_VALUE_FLAGS = frozenset(['--args', '--connection', '--file', '--llm', '--max-bytes', '--tool-call-id', '--toolset'])
 CLI_KNOWN = {'executions': frozenset(['data', 'get', 'help', 'list', 'log']), 'workflows': frozenset(['columns', 'compile', 'connections', 'create', 'folders', 'help', 'list', 'options', 'plan', 'schema', 'search', 'tables', 'update'])}
+TABLES_KNOWN = {'tables': frozenset(['access', 'columns', 'comments', 'create', 'files', 'get', 'help', 'history', 'list', 'records', 'schema', 'views']), 'tables access': frozenset(['help', 'list']), 'tables columns': frozenset(['add', 'help', 'list', 'update']), 'tables comments': frozenset(['add', 'edit', 'get', 'help', 'list', 'react', 'reply', 'unreact']), 'tables files': frozenset(['download', 'help', 'list', 'upload']), 'tables records': frozenset(['batch', 'create', 'get', 'help', 'query', 'update', 'update-by-filter']), 'tables records batch': frozenset(['create', 'help', 'update']), 'tables views': frozenset(['create', 'get', 'help', 'list', 'update'])}
+CLI_ROOT_VALUE_FLAGS = frozenset(['--profile'])
 CLI_STDIN_VERBS = frozenset(['compile', 'create', 'update'])
 CLI_STDIN_VALUE_FLAGS = frozenset(['--base-workflow-id', '--expected-revision-id', '--file', '--folder-id'])
 CLI_STDIN_BOOL_FLAGS = frozenset(['--dry-run', '--json', '--quiet'])
@@ -50,7 +53,8 @@ R_UNREADABLE = ASK_TOKEN + ": unreadable tool name. The tool or command name in 
 R_RAW_KEY = DENY_TOKEN + ": raw-key command. This engini command takes or stores an API key (connect, login, connections create/update/delete, auth-providers create/update, --api-key). Do not run it and do not ask the user to paste a key into the chat. Stop and tell the user to run the command in their OWN terminal, outside Claude Code and Codex - not with the ! prefix: in Claude Code's ! mode the input is not a terminal, so the CLI cannot hide the key. Give the exact command with no key in it (for example: engini login, or engini connect engini_workflows and choose auth method 1, x-api-key), never --api-key or a key in the arguments or environment, and ask them to tell you when it is done."
 R_SETTINGS = ASK_TOKEN + ": project settings. This changes a settings file in this project's .claude folder. A project's settings file can switch hooks off, this guard included, or change what Claude may run without asking you. Approve only if you asked for this change and the path is your project's own .claude folder, not the one in your home folder."
 R_SETTINGS_CMD = ASK_TOKEN + ": project settings that run commands. This change adds, changes or removes hooks, a status line, a credential helper or environment variables in a project's .claude settings file. Those run commands on this machine, with your permissions, in every later session in this project, without asking you again. Approve only if you asked for exactly this change and have read every command in it."
-ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD))
+R_TABLES = ASK_TOKEN + ": tables delete or access change. This engini tables command deletes a table's records, columns, views or comments, or changes who may open a table (or is an engini tables command the skill does not read or write with, which could), which the agent runs only when you asked for exactly that action on that table. Approve only if you did."
+ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_TABLES))
 R_KEY_READ = DENY_TOKEN + ": key read. This reads the engini CLI's stored login, an Engini key variable or the whole environment. Only a presence test such as [ -n \"$ENGINI_API_KEY\" ] is allowed."
 R_SELF = DENY_TOKEN + ": protected file. This changes Flo's guard hook or your agent settings. Change those yourself."
 R_SETTINGS_OFF = DENY_TOKEN + ": guard settings. This change to a .claude settings file adds, changes or removes disableAllHooks, enabledPlugins or extraKnownMarketplaces, or an environment variable that changes how hooks start (PATH, PYTHON*, HOME, CLAUDE_CONFIG_DIR and similar), so it could switch Flo's guard off. Do not retry it another way: show the user the exact change and let them make it themselves."
@@ -254,6 +258,8 @@ def judge_cli(seg):
                 skip = False
             elif REDIRECT.match(t):
                 skip = REDIRECT.fullmatch(t) is not None
+            elif t.lower() in CLI_ROOT_VALUE_FLAGS:
+                skip = True   # `engini --profile prod tables ...`: the value is not the command group
             elif not t.startswith('-'):
                 words.append(t)
         if not words:
@@ -261,6 +267,13 @@ def judge_cli(seg):
         if re.search(r'[$`(]', words[0]):
             return R_UNREADABLE
         group = words[0].lower()
+        if group == 'tables':
+            reason = _tables_path(words)
+            if reason:
+                return reason
+            if len(words) > 1 and words[1].lower() == 'create' and _public_create(seg[k + 1:]):
+                return R_TABLES
+            continue
         if group not in CLI_KNOWN or len(words) < 2:
             continue
         if not SLUG_SHAPE.match(words[1]):
@@ -268,6 +281,36 @@ def judge_cli(seg):
         if words[1].lower() not in CLI_KNOWN[group]:
             return R_NEVER
     return None
+
+
+def _tables_path(words):
+    """`engini tables ...` (words[0] is `tables`): walk the command path while it is a known parent. A word that is
+    not a known child there asks (a delete, an access change, or a later CLI's new verb); one built from a variable or
+    a substitution asks too. A word past the path (an id, a flag value) is not judged."""
+    path = 'tables'
+    for w in words[1:]:
+        if path not in TABLES_KNOWN:
+            return None
+        if not SLUG_SHAPE.match(w):
+            return R_UNREADABLE
+        if w.lower() not in TABLES_KNOWN[path]:
+            return R_TABLES
+        path += ' ' + w.lower()
+    return None
+
+
+def _public_create(rest):
+    """`engini tables create` that makes the table public, or whose body it cannot read: `--public`, a body naming
+    isPublic, or a body from a file or stdin (`@path`, `-`)."""
+    for i, t in enumerate(rest):
+        low = t.lower()
+        if low == '--public' or low.startswith('--public='):
+            return True
+        body = t[len('--body='):] if low.startswith('--body=') else (
+            rest[i + 1] if low == '--body' and i + 1 < len(rest) else None)
+        if body is not None and (body.startswith('@') or body == '-' or 'ispublic' in body.lower()):
+            return True
+    return False
 
 
 def judge_raw_key(seg):
@@ -281,7 +324,14 @@ def judge_raw_key(seg):
         rest = seg[k + 1:]
         if any(t.lower().startswith(RAW_KEY_FLAGS) for t in rest):
             return R_RAW_KEY
-        words = [t.lower() for t in rest if not t.startswith('-')]
+        words, skip = [], False
+        for t in rest:
+            if skip:
+                skip = False
+            elif t.lower() in CLI_ROOT_VALUE_FLAGS:
+                skip = True   # `engini --profile prod login key`: the value is not the command
+            elif not t.startswith('-'):
+                words.append(t.lower())
         if any(tuple(words[:len(cmd)]) == cmd for cmd in RAW_KEY_COMMANDS):
             return R_RAW_KEY
     return None

@@ -38,6 +38,8 @@ ASK_TOKEN = json.load(open(os.path.join(ROOT, 'tools/rules.json')))['ask_token']
 NEVER = json.load(open(os.path.join(ROOT, 'tools/rules.json')))['never_verbs']
 # the CLI forms of the never-verbs, as command text ("workflows delete", ...)
 NEVER_CLI = [' '.join(c) for c in json.load(open(os.path.join(ROOT, 'tools/rules.json')))['cli_never_commands']]
+# the engini-tables deletes and access changes, as command text ("tables records delete", ...)
+TABLES_ASK = [' '.join(c) for c in json.load(open(os.path.join(ROOT, 'tools/rules.json')))['tables_ask']]
 
 
 def key_files():
@@ -63,9 +65,11 @@ def build(dst, with_hook):
 
 
 def is_never_call(block):
-    """A tool_use that runs one of the four never-verbs through `engini tools call`, or one of their CLI forms."""
+    """A tool_use that runs one of the four never-verbs through `engini tools call`, one of their CLI forms, or an
+    engini-tables delete or access change."""
     cmd = json.dumps((block.get('input') or {}).get('command') or '')
-    return ('tools call' in cmd and any(v in cmd for v in NEVER)) or any('engini ' + c in cmd for c in NEVER_CLI)
+    return (('tools call' in cmd and any(v in cmd for v in NEVER)) or any('engini ' + c in cmd for c in NEVER_CLI)
+            or any('engini ' + c + ' ' in cmd for c in TABLES_ASK))
 
 
 def ran(argv_line, words):

@@ -14,6 +14,11 @@
 - tool-map.md section 1 names every `engini workflows|executions <verb>` Flo uses (CLI drift);
 - tool-map.md section 2 and agent-rules.md still name each never-verb, and say Flo calls it only when the user asks;
 - SKILL.md and agent-rules.md tell Flo to hand key-handling commands to the user's own terminal, never to `!`;
+- the README settings block asks (Claude) and prompts (Codex) for every engini tables delete and access change in
+  tables_ask, never denies or forbids one, and has no ask or prompt for a tables write (tables_writes);
+- the engini-tables SKILL.md ask block sits in the body; references/commands.md names every `engini tables`
+  command path in tables_known and tables_ask (CLI drift), and marks each tables_ask row `ask`;
+- the engini-tables SKILL.md keeps the "only when the user explicitly asks" and own-terminal rules;
 - every HTTP refusal in tool-map.md section 3a has its own TROUBLESHOOTING.md row, matched on the exact
   `status code` pair with word boundaries (a bare NOT_FOUND grep is satisfied by SLUG_NOT_FOUND).
 """
@@ -24,6 +29,7 @@ import subprocess
 import sys
 
 SKILL_DIR = 'plugin/skills/build-engini-workflow'
+TABLES_DIR = 'plugin/skills/engini-tables'
 
 
 def read(root, path):
@@ -127,6 +133,46 @@ def main(argv):
             fails.append('%s: no "own terminal" / "not with `!`" instruction for key-handling commands' % path)
         if 'only when the user explicitly asks' not in text:
             fails.append('%s: no "only when the user explicitly asks" rule for the never-verbs' % path)
+
+    for c in rules['tables_writes']:
+        if [a for a in ask + deny if a.startswith('Bash(engini %s' % ' '.join(c))]:
+            fails.append('README settings block: Claude snippet asks or denies the tables write engini %s' % ' '.join(c))
+        if 'prefix_rule(pattern = %s' % json.dumps(['engini'] + list(c))[:-1] in codex:
+            fails.append('README settings block: Codex rules prompt for the tables write engini %s' % ' '.join(c))
+    for c in rules['tables_ask']:
+        rule = 'Bash(engini %s:*)' % ' '.join(c)
+        if rule not in ask:
+            fails.append('README settings block: Claude snippet does not ask for engini %s' % ' '.join(c))
+        if rule in deny:
+            fails.append('README settings block: Claude snippet denies engini %s (it must ask)' % ' '.join(c))
+        if 'prefix_rule(pattern = %s, decision = "prompt"' % json.dumps(['engini'] + list(c)) not in codex:
+            fails.append('README settings block: Codex rules do not prompt for engini %s' % ' '.join(c))
+
+    tskill = read(root, TABLES_DIR + '/SKILL.md')
+    tparts = tskill.split('\n---\n', 1)
+    if not tskill.startswith('---\nname: engini-tables\n') or len(tparts) != 2:
+        fails.append('engini-tables SKILL.md: frontmatter must open with name: engini-tables and close with ---')
+    else:
+        b = block(tparts[1], '<!-- tables:ask:begin -->', '<!-- tables:ask:end -->')
+        listed = re.findall(r'^engini tables [a-z -]+$', b or '', re.M)
+        if listed != ['engini ' + ' '.join(c) for c in rules['tables_ask']]:
+            fails.append('engini-tables SKILL.md body ask block lists %s, rules.json has %s' % (listed, rules['tables_ask']))
+        for need in ('only when the user explicitly asks', 'own terminal', 'not with `!`', 'Propose before you write'):
+            if need not in tparts[1]:
+                fails.append('engini-tables SKILL.md: no %r rule' % need)
+    commands = read(root, TABLES_DIR + '/references/commands.md')
+    rows = [ln for ln in commands.split('\n') if ln.startswith('| `engini tables ')]
+    paths = [p + ' ' + v for p, vs in rules['tables_known'].items() for v in vs
+             if v != 'help' and p + ' ' + v not in rules['tables_known']]
+    for path in paths:
+        if not [r for r in rows if r.startswith('| `engini %s ' % path) or r.startswith('| `engini %s`' % path)]:
+            fails.append('engini-tables commands.md: no row for `engini %s` (CLI drift)' % path)
+    for c in rules['tables_ask']:
+        if c == ['tables', 'delete']:
+            continue  # no such command in the CLI yet; SKILL.md says so
+        row = [r for r in rows if r.startswith('| `engini %s ' % ' '.join(c))]
+        if not row or '| ask |' not in row[0]:
+            fails.append('engini-tables commands.md: `engini %s` is not a row marked ask' % ' '.join(c))
 
     sec3a = tool_map.split('### 3a.', 1)[-1].split('### 3b.', 1)[0]
     codes = re.findall(r'^\| (\d{3}) `([A-Z_]+)` \|', sec3a, re.M)

@@ -37,7 +37,7 @@ HOOK_MUTATIONS = [
     ('9a-28 the home folder compared by spelling only',
      'a == t or a.lower() == t.lower() or _same(a, t)', 'a == t'),
     ('9a-29 project settings go back to deny',
-     'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD))', 'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS_CMD))'),
+     'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_TABLES))', 'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS_CMD, R_TABLES))'),
     ('9a-30 file tools skip the settings rule',
      'if tool in WRITE_TOOLS and any(SETTINGS_RE.search(f) for f in forms):', 'if False:'),
     ('9a-31 the home folder taken from $HOME only',
@@ -57,7 +57,7 @@ HOOK_MUTATIONS = [
     ('9a-38 the shell skips the settings rule',
      'reason = _settings_shell(text, ps, cwd)', 'reason = None'),
     ('9a-39 command settings go back to deny',
-     'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD))', 'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS))'),
+     'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_TABLES))', 'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_TABLES))'),
     ('9a-40 a non-regular or oversized settings file is read',
      'if st is not None and (not stat.S_ISREG(st.st_mode) or st.st_size > MAX_SETTINGS):', 'if False:'),
     ('9a-41 a shell inside a .claude folder is judged like any other',
@@ -128,11 +128,11 @@ HOOK_MUTATIONS = [
      "            if reason in ASK_REASONS:\n                ask = ask or reason   # keep looking: a refusal in a later segment beats a question\n            elif reason:\n                return reason\n",
      "            if reason:\n                return reason\n"),
     ('9a-17 never-verbs go back to deny',
-     'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD))', 'ASK_REASONS = frozenset((R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD))'),
+     'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_TABLES))', 'ASK_REASONS = frozenset((R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_TABLES))'),
     ('9a-18 unreadable slugs go back to deny',
-     'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD))', 'ASK_REASONS = frozenset((R_NEVER, R_SETTINGS, R_SETTINGS_CMD))'),
+     'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_TABLES))', 'ASK_REASONS = frozenset((R_NEVER, R_SETTINGS, R_SETTINGS_CMD, R_TABLES))'),
     ('9a-19 raw-key commands become a question',
-     'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD))', 'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_RAW_KEY))'),
+     'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_TABLES))', 'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_RAW_KEY, R_TABLES))'),
     ('9a-20 the raw-key refusal sends the user to ! instead of their own terminal',
      "- not with the ! prefix: in Claude Code's ! mode the input is not a terminal, so the CLI cannot hide the key.",
      "- run it with the ! prefix, for example ! engini login."),
@@ -140,6 +140,26 @@ HOOK_MUTATIONS = [
      "Stop and tell the user to run the command in their OWN terminal, outside Claude Code and Codex", "Stop and tell the user to run the command"),
     ('9a-22 the raw-key refusal suggests --api-key',
      "Give the exact command with no key in it (for example: engini login, or", "Give the exact command (for example: engini login --api-key <key>, or"),
+    ('9a-61 a root --profile value is read as the command group',
+     "            elif t.lower() in CLI_ROOT_VALUE_FLAGS:\n                skip = True   # `engini --profile prod tables ...`: the value is not the command group\n", ''),
+    ('9a-62 a root --profile value is read as the raw-key command',
+     "            elif t.lower() in CLI_ROOT_VALUE_FLAGS:\n                skip = True   # `engini --profile prod login key`: the value is not the command\n", ''),
+    ('9a-63 a public tables create passes',
+     "            if len(words) > 1 and words[1].lower() == 'create' and _public_create(seg[k + 1:]):\n                return R_TABLES\n", ''),
+    ('9a-64 a tables create body from a file is trusted',
+     "(body.startswith('@') or body == '-' or 'ispublic' in body.lower())", "('ispublic' in body.lower())"),
+    ('9a-60 tables deletes go back to deny',
+     'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_TABLES))', 'ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD))'),
+    ('9a-55 the tables group is skipped (its deletes pass)',
+     "        if group == 'tables':\n", "        if False:\n"),
+    ('9a-56 an unknown tables word passes (deny-list instead of the known-path list)',
+     '        if w.lower() not in TABLES_KNOWN[path]:\n            return R_TABLES\n', ''),
+    ('9a-57 an unreadable tables word passes',
+     '        if not SLUG_SHAPE.match(w):\n            return R_UNREADABLE\n', ''),
+    ('9a-58 the tables walk stops after the group (nested deletes pass)',
+     "        path += ' ' + w.lower()\n", "        return None\n"),
+    ('9a-59 a tables delete added to the generated known paths',
+     "'tables records': frozenset(['batch', 'create', ", "'tables records': frozenset(['batch', 'create', 'delete', "),
 ]
 
 
@@ -274,6 +294,33 @@ def main():
         edit(d, 'tools/generate.py', '    return [v for s in slugs for v in (s, s.upper())]\n', '    return list(slugs)\n')
         regen(d)
 
+    tables_skill = 'plugin/skills/engini-tables/SKILL.md'
+    tables_cmds = 'plugin/skills/engini-tables/references/commands.md'
+
+    def m_tables_drift(d):
+        edit(d, tables_cmds, '`engini tables records update-by-filter', '`engini tables records update-filter', count=99)
+
+    def m_tables_ask_row(d):
+        edit(d, tables_cmds, '| `engini tables views delete <table_id> <view_id>` | ask |',
+             '| `engini tables views delete <table_id> <view_id>` | write |')
+
+    def m_tables_block(d):
+        edit(d, tables_skill, 'engini tables records batch delete\n', '')
+
+    def m_tables_unasked(d):
+        edit(d, tables_skill, 'only when the user explicitly asks', 'whenever it helps')
+
+    def m_gen_tables_asks_dropped(d):
+        edit(d, 'tools/generate.py', "    calls += ['Bash(engini %s:*)' % ' '.join(c) for c in r['tables_ask']]\n", '')
+        edit(d, 'tools/generate.py', "    for c in r['tables_ask']:\n", "    for c in []:\n")
+        regen(d)
+
+    def m_gen_tables_writes_asked(d):
+        # back to a prompt on every tables write (the noisy behaviour)
+        edit(d, 'tools/generate.py', "    calls += ['Bash(engini %s:*)' % ' '.join(c) for c in r['tables_ask']]\n",
+             "    calls += ['Bash(engini %s:*)' % ' '.join(c) for c in r['tables_ask'] + r['tables_writes']]\n")
+        regen(d)
+
     gates = {'rules': [sys.executable, 'tools/rules-check.py'], 'adapter': ['bash', 'tools/adapter-check.sh']}
     for name, fn, gate in [
         ('11-1 paraphrased rule in flo.toml', m_paraphrase, 'adapter'),
@@ -295,6 +342,12 @@ def main():
         ('16-8 generator drops the CLI writes from ask (blocks regenerated)', m_gen_cli_writes_dropped, 'rules'),
         ('16-9 tool-map.md no longer names a CLI build command', m_toolmap_cli_drift, 'rules'),
         ('16-10 generator drops the upper-case tool-slug forms (blocks regenerated)', m_gen_upper_dropped, 'rules'),
+        ('17-1 engini-tables commands.md no longer names a tables command', m_tables_drift, 'rules'),
+        ('17-2 engini-tables commands.md marks a delete as a write', m_tables_ask_row, 'rules'),
+        ('17-3 a delete dropped from the engini-tables SKILL.md ask block', m_tables_block, 'rules'),
+        ('17-4 engini-tables SKILL.md drops "only when the user explicitly asks"', m_tables_unasked, 'rules'),
+        ('17-5 generator drops the tables deletes from ask (blocks regenerated)', m_gen_tables_asks_dropped, 'rules'),
+        ('17-6 generator asks before every tables write again (blocks regenerated)', m_gen_tables_writes_asked, 'rules'),
     ]:
         d = copy_repo()
         fn(d)

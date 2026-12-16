@@ -13,7 +13,7 @@ honest limit of every safety measure below.
 | You need | Version | Why |
 |---|---|---|
 | An Engini account and a **workspace-scoped Developer API key** | - | Flo can only write with a key scoped to one workspace and environment. Ask for a dedicated, least-privilege key: a key carries its creator's whole permission set |
-| The Engini CLI: `npm i -g @engini/cli` | **0.31.0 or later** | every Flo call goes through it (`engini workflows` arrived in 0.30.0, its `list` and `folders` in 0.31.0) |
+| The Engini CLI: `npm i -g @engini/cli` | **0.31.0 or later**; **0.41.0 or later** for the tables skill | every Flo call goes through it (`engini workflows` arrived in 0.30.0, its `list` and `folders` in 0.31.0); the tables skill uses `engini tables` as released in 0.41.0 |
 | Claude Code | **2.1.316 or later** (the version this release was tested on) | |
 | Python | **3.8 or later**, as `python3` or `python` | Claude Code only: runs Flo's guard hook (below) |
 | Codex | supported | see "Codex" below |
@@ -113,6 +113,24 @@ empty on purpose, and turn the workflow on.
 these only when you explicitly ask for that action on that workflow, and you get a permission prompt each time.
 **Flo never:** creates or changes a connection, or handles your API key - when a step needs one he stops and gives you
 the command to run in your own terminal.
+
+## Engini Tables (the `engini-tables` skill)
+
+The plugin also carries a skill for the data in your Engini Tables: find and read records, add or change them,
+comment on a record, attach a file, read a table's columns and history, create a table, column or view. Ask in plain
+words ("in my Leads table, set Stage to Won for the records owned by Ann") or call it as `/skills:engini-tables`. It
+works through the native `engini tables` commands on your own login, the same way Flo does.
+
+- **It reads first** - the table, its columns and the records a change touches - and **proposes before it writes**:
+  the target account, the table, the exact command and what changes (for a change by filter, how many records the
+  filter matches now). Nothing is written until you approve.
+- **It never deletes, and never changes who may open a table, on its own.** It runs one of these only when you
+  explicitly ask for exactly that action on that table, and the guard asks you to approve each one: deleting records
+  (one, by filter or in a batch), columns, views or comments, and `engini tables access grant|revoke|public`. Any
+  `engini tables` command it does not use is asked about too, so a delete added by a later CLI is covered.
+- Comments are posted under your name. A record write can start the workflows that the table triggers.
+
+To build a workflow that a table starts, ask Flo.
 
 ## What Flo will never do on his own, and what actually stops him
 
@@ -237,14 +255,17 @@ wrapper forms above.
 
 Each rule matches the **literal command form only**, so each tool slug is listed twice: as written here and
 upper-cased, the way `engini tools list` prints it (the server accepts a slug in any case; a mixed-case spelling
-passes these rules). `bash -c`, a shell variable, `eval`, reordered arguments or a
+passes these rules). A profile in front of the command words (`engini --profile x tables records delete ...`)
+skips them too (the guard reads past it; the skills put `--profile` after the verb). `bash -c`, a shell variable,
+`eval`, reordered arguments or a
 `python -c` against the SDK walk past every one of them. They are what holds when the guard does not run, and in
 Codex they are all there is.
 
 - **Allow only `Bash(engini:*)`** and never run Flo with `--dangerously-skip-permissions`. Flo holds a shell and your
   key; this is the widest control by far.
 - The `ask` rules make Claude Code ask **you**, outside the conversation, before every create or update (`engini
-  workflows create|update`), before each of the four never-verbs and their CLI forms, and before the key-handling commands (`engini login`, `engini connect`, `engini connections
+  workflows create|update`), before each of the four never-verbs and their CLI forms, before every `engini tables`
+  delete and access change (tables writes need no prompt: the skill proposes them first), and before the key-handling commands (`engini login`, `engini connect`, `engini connections
   create|update|delete`, `engini connections auth-providers create|update`, `engini login --api-key`) - the approvals
   the model cannot give itself. With Flo's guard installed those last commands are refused outright when the agent
   runs them, so the `ask` rule is what applies when the guard is not installed; in Codex, which has no guard, the rules
@@ -287,6 +308,16 @@ Codex they are all there is.
       "Bash(engini workflows enable:*)",
       "Bash(engini workflows disable:*)",
       "Bash(engini executions rerun:*)",
+      "Bash(engini tables delete:*)",
+      "Bash(engini tables columns delete:*)",
+      "Bash(engini tables views delete:*)",
+      "Bash(engini tables records delete:*)",
+      "Bash(engini tables records delete-by-filter:*)",
+      "Bash(engini tables records batch delete:*)",
+      "Bash(engini tables comments delete:*)",
+      "Bash(engini tables access grant:*)",
+      "Bash(engini tables access revoke:*)",
+      "Bash(engini tables access public:*)",
       "Bash(engini connect:*)",
       "Bash(engini login key:*)",
       "Bash(engini connections create:*)",
@@ -332,6 +363,17 @@ prefix_rule(pattern = ["engini", "workflows", "rerun"], decision = "prompt", jus
 prefix_rule(pattern = ["engini", "workflows", "enable"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
 prefix_rule(pattern = ["engini", "workflows", "disable"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
 prefix_rule(pattern = ["engini", "executions", "rerun"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
+# Engini tables: a prompt before every delete or access change (writes need none: the skill proposes first).
+prefix_rule(pattern = ["engini", "tables", "delete"], decision = "prompt", justification = "the skill runs this only when you asked for exactly this action on this table")
+prefix_rule(pattern = ["engini", "tables", "columns", "delete"], decision = "prompt", justification = "the skill runs this only when you asked for exactly this action on this table")
+prefix_rule(pattern = ["engini", "tables", "views", "delete"], decision = "prompt", justification = "the skill runs this only when you asked for exactly this action on this table")
+prefix_rule(pattern = ["engini", "tables", "records", "delete"], decision = "prompt", justification = "the skill runs this only when you asked for exactly this action on this table")
+prefix_rule(pattern = ["engini", "tables", "records", "delete-by-filter"], decision = "prompt", justification = "the skill runs this only when you asked for exactly this action on this table")
+prefix_rule(pattern = ["engini", "tables", "records", "batch", "delete"], decision = "prompt", justification = "the skill runs this only when you asked for exactly this action on this table")
+prefix_rule(pattern = ["engini", "tables", "comments", "delete"], decision = "prompt", justification = "the skill runs this only when you asked for exactly this action on this table")
+prefix_rule(pattern = ["engini", "tables", "access", "grant"], decision = "prompt", justification = "the skill runs this only when you asked for exactly this action on this table")
+prefix_rule(pattern = ["engini", "tables", "access", "revoke"], decision = "prompt", justification = "the skill runs this only when you asked for exactly this action on this table")
+prefix_rule(pattern = ["engini", "tables", "access", "public"], decision = "prompt", justification = "the skill runs this only when you asked for exactly this action on this table")
 prefix_rule(pattern = ["engini", "connect"], decision = "prompt", justification = "takes or stores a raw API key - decline this, run it in your own terminal outside Codex, never paste the key into the chat")
 prefix_rule(pattern = ["engini", "login", "key"], decision = "prompt", justification = "takes or stores a raw API key - decline this, run it in your own terminal outside Codex, never paste the key into the chat")
 prefix_rule(pattern = ["engini", "connections", "create"], decision = "prompt", justification = "takes or stores a raw API key - decline this, run it in your own terminal outside Codex, never paste the key into the chat")
