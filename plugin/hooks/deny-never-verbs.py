@@ -209,6 +209,13 @@ def candidates(seg, k):
     return out
 
 
+def _built(word):
+    """A word built at run time: a variable or a substitution (`$`, a backtick), a ( ) (a PowerShell expression,
+    a zsh glob group or qualifier - either can arrive inside a Bash command), or a { } (a brace expansion in bash
+    and zsh, which needs no file; a PowerShell script block)."""
+    return re.search(r'[$`({]', word) is not None
+
+
 def judge_call(seg):
     """Family 1: deny-list on `tools call` (any segment, every occurrence)."""
     if 'tools' not in ' '.join(seg).lower():
@@ -223,7 +230,7 @@ def judge_call(seg):
                     return R_NEVER
                 if not SLUG_SHAPE.match(tok):
                     return R_UNREADABLE
-        elif re.search(r'[$`(]', nxt) and any(_is_cli(t) for t in seg):
+        elif _built(nxt) and any(_is_cli(t) for t in seg):
             return R_UNREADABLE
     return None
 
@@ -266,7 +273,7 @@ def judge_cli(seg):
                 words.append(t)
         if not words:
             continue
-        if re.search(r'[$`(]', words[0]):
+        if _built(words[0]):
             return R_UNREADABLE
         group = words[0].lower()
         if group == 'tables':

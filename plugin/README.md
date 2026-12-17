@@ -227,6 +227,11 @@ and tested as open:
 - anything that skips the CLI: a `python -c` against the SDK, or a plain HTTPS call with your key;
 - a tool or command name that is never in the command text at all, e.g. `xargs engini tools call --args - <
   slugfile` or `xargs engini workflows < verbfile`;
+- an `engini workflows|executions` group word filled in by a glob and a file name (`engini work* delete 42`
+  next to a file named `workflows`, or after `touch workflows` in the same command): a glob is left open so
+  Markdown (`engini *new*`) does not prompt. A brace expansion (`engini {workflows,} delete 42`) needs no file
+  and asks, so a command with the text `engini {...}` in it asks too, unless it only writes that text into a
+  file (above);
 - the key file reached through a glob (`cd ~/.config && cat engini/conf*`), a recursive search from a parent
   folder in the shell (`grep -r ... ~/.config`), and a custom `XDG_CONFIG_HOME` folder named by its own path in a
   shell command;

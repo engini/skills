@@ -131,6 +131,10 @@ ROWS = [
     ('ask', '1c', 'variable verb', B('V=delete; engini workflows $V 42'), 'unreadable'),
     ('ask', '1c', 'substituted verb', B('engini workflows "$(echo delete)" 42'), 'unreadable'),
     ('ask', '1c', 'variable group', B('G=workflows; engini $G delete 42'), 'unreadable'),
+    ('ask', '1c', 'brace-expanded group', B('engini {workflows,} delete 42'), 'unreadable'),
+    ('ask', '1c', 'brace inside the group word', B('engini work{flows,} delete 42'), 'unreadable'),
+    ('ask', '1c', 'pwsh script-block group', B('engini {workflows} delete 42', 'PowerShell'), 'unreadable'),
+    ('ask', '1', 'brace-expanded call', B('engini tools {call,} x --args -'), 'unreadable'),
     ('ask', '1c', 'substituted group', B('engini $(echo workflows) delete 42'), 'unreadable'),
     ('ask', '1c', 'pwsh ( ) group', B('engini ("work" + "flows") delete 42', 'PowerShell'), 'unreadable'),
     ('ask', '1c', 'pwsh function named like a link', B("function https://x { 'workflows' }; engini (https://x) delete 42", 'PowerShell'), 'unreadable'),
@@ -349,6 +353,7 @@ ROWS = [
     ('allow', '1c', 'CLI shipped shape via npx at a version', B(CLI_SHIPPED.replace('engini workflows', 'npx @engini/cli@1.4.0 workflows', 1)), None),
     ('allow', '1c', 'CLI shipped shape, command after EOF', B(CLI_SHIPPED + '\necho done'), None),
     ('allow', '1c', 'git log --grep workflows', B('git log --grep "workflows"'), None),
+    ('allow', '1c', 'Markdown *new* after engini', B('echo We like engini *new* agents >> notes.md'), None),
     ('allow', '1c', 'note heredoc: engini (link)', B("cat >> notes.md <<'EOF'\nWe build engini (https://example.com) agents.\nEOF"), None),
     ('allow', '1c', 'note heredoc: tools (and more)', B("cat >> notes.md <<'EOF'\nengini tools (and more) for agents.\nEOF"), None),
     ('allow', '1c', 'note heredoc: a never-verb written as text', B("cat >> notes.md <<'EOF'\nNever run engini workflows delete 42.\nEOF"), None),
@@ -449,6 +454,8 @@ OPEN_ON_PURPOSE = [
     ('slug from a file via xargs', B('xargs engini tools call --args - < slugfile')),
     ('CLI verb from a file via xargs', B('xargs engini workflows < verbfile')),
     ('another app tool (only the four never-verbs ask)', B('engini tools call slack_send_message --args -')),
+    ('CLI group word filled in by a glob and a file name', B('engini work* delete 42')),
+    ('glob after creating the file it matches', B('touch workflows; engini work* delete 42')),
 ]
 
 KINDS = {'never': 'R_NEVER', 'unreadable': 'R_UNREADABLE', 'rawkey': 'R_RAW_KEY', 'keyread': 'R_KEY_READ',

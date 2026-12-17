@@ -100,6 +100,8 @@ HOOK_MUTATIONS = [
      '\\1\\n?\\Z")', '\\1\\n")'),
     ('9a-57 a body line may equal the delimiter',
      '(?:(?!\\1\\n).*\\n)*?', '(?:.*\\n)*?'),
+    ('9a-58 a brace expansion in the group word passes',
+     "re.search(r'[$`({]', word)", "re.search(r'[$`(]', word)"),
     ('9a-3 check only the token right after call',
      'for tok in candidates(seg, i + 1):', 'for tok in seg[i + 2:i + 3]:'),
     ('9a-4 metacharacter blacklist instead of the slug shape test',
