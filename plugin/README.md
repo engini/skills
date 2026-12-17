@@ -51,7 +51,7 @@ Codex has no Flo hook (see "What Flo will never do on his own"), so also paste t
 
 ## Check the install - this must fail loudly if something is wrong
 
-**Claude Code.** Run `/plugin details skills@engini`. It must list **Skills (1)**, **Agents (1)** and **Hooks (1)**.
+**Claude Code.** Run `/plugin details skills@engini`. It must list **Skills (2)**, **Agents (1)** and **Hooks (1)**.
 `Hooks (0)` means the guard is not installed and nothing but your own settings asks you before the four never-verbs.
 
 Then prove the guard actually runs. Ask Claude to run this exact command (it is harmless either way: it makes a
