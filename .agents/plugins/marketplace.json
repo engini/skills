@@ -7,8 +7,8 @@
         "source": "git-subdir",
         "url": "https://github.com/engini/skills.git",
         "path": "./plugin",
-        "ref": "v0.9.0",
-        "sha": "d993eb01d428731ad8fdb941426904f46a113204"
+        "ref": "v0.10.0",
+        "sha": "ea2ad82b810a54e343d84dd4fd532ead7bfbb533"
       },
       "policy": {
         "installation": "AVAILABLE",
