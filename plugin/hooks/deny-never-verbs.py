@@ -212,8 +212,9 @@ def candidates(seg, k):
 def _built(word):
     """A word built at run time: a variable or a substitution (`$`, a backtick), a ( ) (a PowerShell expression,
     a zsh glob group or qualifier - either can arrive inside a Bash command), or a { } (a brace expansion in bash
-    and zsh, which needs no file; a PowerShell script block)."""
-    return re.search(r'[$`({]', word) is not None
+    and zsh, which needs no file; a PowerShell script block), or a PowerShell splat or here-string (`@args`,
+    `@'...'@`): its words never appear in the command text."""
+    return re.search(r'[$`({]', word) is not None or re.match(r'@[\w\s]', word) is not None
 
 
 def judge_call(seg):
