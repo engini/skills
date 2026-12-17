@@ -102,6 +102,8 @@ HOOK_MUTATIONS = [
      '(?:(?!\\1\\n).*\\n)*?', '(?:.*\\n)*?'),
     ('9a-58 a brace expansion in the group word passes',
      "re.search(r'[$`({]', word)", "re.search(r'[$`(]', word)"),
+    ('9a-59 a splat or here-string after engini passes',
+     "re.match(r'@[\\w\\s]', word) is not None", 'False'),
     ('9a-3 check only the token right after call',
      'for tok in candidates(seg, i + 1):', 'for tok in seg[i + 2:i + 3]:'),
     ('9a-4 metacharacter blacklist instead of the slug shape test',

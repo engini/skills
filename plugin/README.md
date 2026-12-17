@@ -230,8 +230,8 @@ and tested as open:
 - an `engini workflows|executions` group word filled in by a glob and a file name (`engini work* delete 42`
   next to a file named `workflows`, or after `touch workflows` in the same command): a glob is left open so
   Markdown (`engini *new*`) does not prompt. A brace expansion (`engini {workflows,} delete 42`) needs no file
-  and asks, so a command with the text `engini {...}` in it asks too (an
-  `echo ... >> notes.md` included), unless it is a note heredoc (above);
+  and asks, so a command with the text `engini {...}` (or `engini @name`, a PowerShell splat) in it asks too
+  (an `echo ... >> notes.md` included), unless it is a note heredoc (above);
 - the key file reached through a glob (`cd ~/.config && cat engini/conf*`), a recursive search from a parent
   folder in the shell (`grep -r ... ~/.config`), and a custom `XDG_CONFIG_HOME` folder named by its own path in a
   shell command;
