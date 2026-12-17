@@ -76,7 +76,7 @@ Version 0.6.0 renamed the plugin from `workflow` to `skills`; the marketplace (`
 /plugin install skills@engini
 ```
 
-Then start a new session and check `/plugin details skills@engini` lists **Skills (1)**, **Agents (1)** and
+Then start a new session and check `/plugin details skills@engini` lists **Skills (2)**, **Agents (1)** and
 **Hooks (1)**. Remove any stale `workflow@engini` entry from your `settings.json` (user or project): under
 `enabledPlugins`, and an `extraKnownMarketplaces` entry added for it.
 
