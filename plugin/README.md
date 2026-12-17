@@ -219,6 +219,9 @@ and tested as open:
   example `slack_send_message`) is an instruction he follows, not something enforced; so is "read execution data
   only when asked". Builder tools Engini adds later run normally too;
 - indirection the guard never sees: `eval "$X"`, `bash -c "$X"`, a shell function, a script file;
+- text written into a file by a command that is only one `cat` or `tee` reading a quoted heredoc
+  (`cat >> notes.md <<'EOF'` ... `EOF`, nothing before or after): the text is file content, the same as a Write
+  call, and runs only if a later command runs the file;
 - anything that skips the CLI: a `python -c` against the SDK, or a plain HTTPS call with your key;
 - a tool or command name that is never in the command text at all, e.g. `xargs engini tools call --args - <
   slugfile` or `xargs engini workflows < verbfile`;
