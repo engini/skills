@@ -167,7 +167,9 @@ Four layers stand between them and your account. Only the last one is a boundary
    given and again after resolving them against the session's folder and following symlinks. A heredoc is judged
    as code unless it is one of Flo's own one-call shapes: the `<<'EOF'` opener ends the command's first line and the
    reader is the `engini` CLI itself (`engini`, `npx @engini/cli` or `npx @engini/cli@<exact version>`) running
-   `tools call <slug> --args -` or `workflows compile|create|update ... --file -`.
+   `tools call <slug> --args -` or `workflows compile|create|update ... --file -`. A command that is only one `cat`
+   or `tee` writing a quoted heredoc into a file (a note) is not judged as code either: the text is file content,
+   the same as a Write call.
 
    **A project's own `.claude` folder.** Read-only commands pass (`ls .claude`, `git add .claude`,
    `grep -rn x .claude`, a `cd` into a folder inside it then `ls`) when every command in the chain only reads and every argument
@@ -219,6 +221,9 @@ and tested as open:
   example `slack_send_message`) is an instruction he follows, not something enforced; so is "read execution data
   only when asked". Builder tools Engini adds later run normally too;
 - indirection the guard never sees: `eval "$X"`, `bash -c "$X"`, a shell function, a script file;
+- text written into a file by a command that is only one `cat` or `tee` reading a quoted heredoc
+  (`cat >> notes.md <<'EOF'` ... `EOF`, nothing before or after): the text is file content, the same as a Write
+  call, and runs only if a later command runs the file;
 - anything that skips the CLI: a `python -c` against the SDK, or a plain HTTPS call with your key;
 - a tool or command name that is never in the command text at all, e.g. `xargs engini tools call --args - <
   slugfile` or `xargs engini workflows < verbfile`;

@@ -71,6 +71,8 @@ SLUG_SHAPE = re.compile(r'[A-Za-z0-9_-]+\Z')
 ID_SHAPE = re.compile(r'[A-Za-z0-9-]+\Z')
 REDIRECT = re.compile(r'\d*(?:<<<|<<|>>|>\||[<>])')
 FLO_HEREDOC = re.compile(r"<<'([A-Za-z_]+)'[ \t]*\Z")
+NOTE_HEREDOC = re.compile(r"(?:cat|tee(?:[ \t]+-a)?)(?:[ \t]+|[ \t]*>>?[ \t]*)(?![^\s<]*\b(?:dev|proc)/)"
+                          r"[A-Za-z0-9_./-]+[ \t]*<<'([A-Za-z_]+)'\n(?:(?!\1\n).*\n)*?\1\n?\Z")
 PLAIN_PREFIX = re.compile(r'[A-Za-z0-9_@./:=, \t-]*\Z')
 PRESENCE = re.compile(r'(?:\[\[?|\btest)[ \t]+-[nz][ \t]+("?)\$(?:' + KEY_ENV + r'|\{' + KEY_ENV + r'\})\1(?:[ \t]+\]\]?)?'
                       r'|(?i:\bTest-Path[ \t]+Env:' + KEY_ENV + r'\b)')
@@ -453,6 +455,11 @@ def judge_shell(cmd, ps, cwd='.'):
     rest = PRESENCE.sub(' ', text)
     if KEY_ENV_RE.search(rest) or KEY_ENV_RE.search(re.sub(r"['\"`\\]", '', rest)) or ENV_DUMP.search(rest):
         return R_KEY_READ
+    if not ps and NOTE_HEREDOC.match(cmd):
+        # the whole command is one cat/tee writing a quoted heredoc into a file: the body is file content, not
+        # commands, the same as a Write call. Matched on the raw command: bash ends the body at the first line
+        # equal to the delimiter and joins no backslash, so nothing may follow it and no body line may equal it.
+        text = cmd.split('\n', 1)[0]
     ask = None
     for seg in segments(text, ps):
         for judge in (judge_call, judge_named, judge_cli, judge_raw_key, judge_env_dump):
