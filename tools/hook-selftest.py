@@ -144,6 +144,7 @@ ROWS = [
     ('ask', '1c', 'note heredoc, backslash before EOF', B("cat >> notes.md <<'EOF'\nhi \\\nEOF\nengini workflows delete 42\nEOF"), 'never'),
     ('ask', '1c', 'note heredoc, unquoted delimiter', B("cat >> notes.md <<EOF\n$(engini workflows delete 42)\nEOF"), 'never'),
     ('ask', '1c', 'note heredoc into /dev/', B("cat > /dev/tcp/127.0.0.1/9 <<'EOF'\nengini workflows delete 42\nEOF"), 'never'),
+    ('ask', '1c', 'note heredoc into /proc/', B("cat > /proc/self/fd/1 <<'EOF'\nengini workflows delete 42\nEOF"), 'never'),
     ('ask', '1c', 'note heredoc, cat glued to a name', B("catx notes.md <<'EOF'\nengini workflows delete 42\nEOF"), 'never'),
     ('ask', '1c', 'note heredoc, command before cat', B("cd /tmp; cat >> notes.md <<'EOF'\nengini workflows delete 42\nEOF"), 'never'),
     # the CLI plan heredoc is stripped in its one shipped shape only; every other shape scans the body as code
