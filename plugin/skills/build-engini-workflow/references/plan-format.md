@@ -64,7 +64,7 @@ The server is the source of truth: when this file and the live tool output (`get
 | `name` | plan | Required on create (`NAME_REQUIRED`); max 64 chars after trim (`NAME_TOO_LONG`) |
 | `key` | every step | `^[A-Za-z][A-Za-z0-9_]{0,39}$`, unique across the whole plan (`INVALID_KEY`, `DUPLICATE_KEY`) |
 | `type` | step | default `action`; omit on the trigger |
-| `title` | trigger, every step (`opaque` too) | the step's display name (the designer's "Rename"), 1-128 characters after trim (`INVALID_TITLE`). Omit = keep the saved name; a new step, or one whose tool changes, gets the default. A saved plan returns it only for a custom name. An `ai_agent`'s `tools` rows keep their own `name` |
+| `title` | trigger, every step (`opaque` too) | the step's display name (the designer's "Rename"), 1-128 characters after trim (`INVALID_TITLE`). Omit = keep the saved name; a new step, or one whose tool changes, gets the default. A saved plan returns it only for a custom name. A `switch` case and an `ai_agent`'s `model` and `memory` take a `title` too (§3, §1e); its `tools` rows are named by their own `name` |
 | `tool` | trigger, `action` | catalog slug (`SLUG_NOT_FOUND` when unknown/hidden) |
 | `connection` | trigger, `action` | `auto` / `none` / numeric id |
 | `inputs` | any typed step | field name -> text. Names come from the tool schema (`UNKNOWN_INPUT` otherwise) |
@@ -73,7 +73,7 @@ The server is the source of truth: when this file and the live tool output (`get
 | `then` / `else` | `if` only | step lists (`MISPLACED_BRANCH` on any other type) |
 | `items` | `foreach` only | the list to loop over - must be a single `{{key.path}}` reference |
 | `do` | `foreach`, `do_while`, `scope` | step list (required, non-empty, on a `do_while`) |
-| `cases` / `default` | `switch` only | `cases`: `[{value, steps}]`, 1-50, distinct values; `default`: step list, may be empty or left out (§3) |
+| `cases` / `default` | `switch` only | `cases`: `[{title?, value, steps}]`, 1-50, distinct values; `default`: step list, may be empty or left out (§3) |
 | `onFailure` | any step but the trigger and `opaque` | step list run when the step fails, beside it in the same container (§1h); `[]` is `FAILURE_PATH_EMPTY` - leave it out for none |
 | `ref` | `opaque` only | the existing StepNo it keeps; its key must be `s{ref}` |
 | `inner` | `opaque` only, as read back | `[{ref, title}]`: the steps inside it, at any depth. Change a `title` (1-128 characters; an AI agent's tool: its name rule, §4) to rename that step only; an unchanged or left-out one keeps the name (§4) |
@@ -247,6 +247,9 @@ example - read it first. n8n "chat with a database" template, as a plan (agent s
   --app model.{provider}`, never `--app open_ai` (a plain slug lists only the app that wins the slug, which may not carry
   the model row). With `auto`, an unpublished app's connection gets `AUTO_CONNECTION_UNPUBLISHED_APP` - give the
   published app's connection id.
+- `model` and `memory` take an optional `title`, the row's name in the designer (1-128 characters, `INVALID_TITLE`):
+  change it to rename that row only; omit it to keep the name (a model of another provider gets the new default). A
+  saved plan returns it only for a custom name.
 - `memory` `{sessionId, windowLength 0-100}` is chat memory (`INVALID_AI_MEMORY`). Add `memory` only when the user
   asks, and tell them which expression feeds `sessionId`.
 - `tools[]` is the full list, at most 50 (`TOO_MANY_AI_TOOLS`). `name` is what the LLM calls the tool: `[a-z0-9_]`,
@@ -525,7 +528,7 @@ A trigger has two independent gates, and a plan can set either, both or neither:
 |---|---|---|
 | `if` | `condition` (not `inputs`) | creates Yes/No branches; `then`/`else` fill them |
 | `foreach` | `items` | `inputs.data` is ignored - use `items` |
-| `switch` | `data` (the value compared) | `cases` `[{value, steps}]` (1-50; each value a literal or a `{{ref}}`, distinct as text; a text value that starts with a digit, `.`, `-` or `+` and holds a space or comma must be in double quotes, `"\"1 - High\""`, else `SWITCH_CASE_VALUE_INVALID`) + `default`; the Default branch always exists, possibly empty |
+| `switch` | `data` (the value compared) | `cases` `[{title?, value, steps}]` (`title` = the case's name: 1-128 characters, `INVALID_TITLE`; omit = keep; matched by position, §4) (1-50; each value a literal or a `{{ref}}`, distinct as text; a text value that starts with a digit, `.`, `-` or `+` and holds a space or comma must be in double quotes, `"\"1 - High\""`, else `SWITCH_CASE_VALUE_INVALID`) + `default`; the Default branch always exists, possibly empty |
 | `do_while` | optional `count` (1-5000, default 100), `timeout` (minutes, 1-60, default 5) - whole numbers, no reference | `condition` + `do`; checked before each pass (may run zero times); set a variable in `do` that the condition reads |
 | `scope` | none | `do` only; with `onFailure` it is try/catch for the group |
 | `init_variable` | `NAME`, `TYPE` (option id), `VALUE` - or `value` for `TYPE` `object`/`array` (§1f) | must precede every `set_variable` of it; `NAME` says what it holds, and give the step a `title` (`SKILL.md` §2) |
@@ -546,12 +549,14 @@ does not offer it); the user adds it in the designer.
   they are copied byte-for-byte (with their whole body for a container). The only edits are names, when the user asks
   to rename a step: the opaque step's own `title`, or the `title` of an entry in its `inner` list (the steps inside
   it, at any depth). Either changes the display name only.
-- `inner` lists no Yes/No or Case branch rows and no AI agent's tool set row. It does list an AI agent's model, memory
-  and tools, also when the opaque step is the agent itself. A tool's name is what the agent calls it by, so a tool's
+- `inner` lists a `switch`'s cases and an AI agent's model, memory and tools, also when the opaque step is the switch
+  or the agent itself. It lists no Default or Yes/No branch row and no tool set row: those have no name to change, in
+  the designer either. A tool's name is what the agent calls it by, so a tool's
   new `title` must be 1-128 of `[a-z0-9_]`, unique on that agent (`INVALID_AI_TOOL`). Never change a `ref` there or
   add an entry: a step that is not inside that opaque step, or one listed twice, is `OPAQUE_REF_NOT_FOUND`.
 - Do not change a step between container and plain in place (`STEP_KIND_CHANGED`): drop it and add a new key.
-- A `switch` reads back with its cases in order; a case the plan drops is removed with its steps. A switch the plan
+- A `switch` reads back with its cases in order; a case the plan drops is removed with its steps. Cases are matched
+  by position and a name stays with its position: when you add, remove or reorder cases, give each case its `title`. A switch the plan
   could not rebuild exactly (no case, no Default, two cases with the same value) reads back `opaque`.
 - Failure handlers read back under their failing step's `onFailure`; a handler that cannot be said that way (shared
   by two steps, or a step that runs either way) stays listed after the success chain - keep it where it is.

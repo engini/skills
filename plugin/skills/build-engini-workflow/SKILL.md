@@ -145,8 +145,10 @@ engini_workflows_rerun_execution
       `total`, `ctx`, `counter`, `flag` or `state`), and the step gets a display name in `title` (`Start order total`).
       Use the user's names if they gave them; otherwise the proposal marks them *suggested* (§4). Offer no other rename
       unasked. When the user asks, any step (the trigger and `opaque` steps included) is renamed with `title`
-      (`plan-format.md` §1). The steps inside an `opaque` step are renamed through its `inner` list, an AI
-      agent's model, memory and tools included; a tool's name is what the agent calls it by (`plan-format.md` §4).
+      (`plan-format.md` §1); so are a `switch` case (`cases[].title`) and an AI agent's model and memory
+      (`model.title`, `memory.title`), and an agent's tool by its `name`. The steps inside an `opaque` step are renamed
+      through its `inner` list, a `switch`'s cases and an AI agent's model, memory and tools included; a tool's name is
+      what the agent calls it by (`plan-format.md` §4).
 - [ ] `engini workflows search '<text>' --kind trigger|action|block [--app <slug>]` per step. Pick the slug; never
       invent one. The catalog can hold duplicate, draft or test copies of an app, each with its own connections:
       prefer the plain app slug (`gmail`, `outlook`, ...), confirm it has connections via `engini workflows
@@ -240,8 +242,9 @@ Show the proposal table from `agent-rules.md`, then wait - no write before appro
 - [ ] Resolve the workflow by name (§1), then `engini workflows plan <id>` -> plan with `s{N}` keys + `revisionId`.
       Keep `s{N}` and `opaque` steps exactly; new steps get readable keys; resend every input you want kept (omitted
       inputs are cleared). An omitted `title` keeps the saved step name (a step whose tool changes gets the new tool's
-      default). When you change a step's tool, drop the `title` you read back, unless the name still fits or the user
-      asked to keep it. Rename an existing step or variable only when the user asks; a step rename, `opaque` included,
+      default). When you change a step's tool or a model's provider, drop the `title` you read back, unless the name
+      still fits or the user asked to keep it. When you add, remove or reorder `switch` cases, give each case its
+      `title`: a name stays with its position. Rename an existing step or variable only when the user asks; a step rename, `opaque` included,
       is its `title` alone. A step inside an `opaque` step is renamed by the `title` of its `inner` entry, the one
       change to make there.
 - [ ] `engini workflows compile --file - --base-workflow-id <id> <<'EOF'`; repair; show the user the diff (steps
