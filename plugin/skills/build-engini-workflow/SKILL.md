@@ -145,8 +145,8 @@ engini_workflows_rerun_execution
       `total`, `ctx`, `counter`, `flag` or `state`), and the step gets a display name in `title` (`Start order total`).
       Use the user's names if they gave them; otherwise the proposal marks them *suggested* (§4). Offer no other rename
       unasked. When the user asks, any step (the trigger and `opaque` steps included) is renamed with `title`
-      (`plan-format.md` §1). The steps inside an `opaque` step are renamed through its `inner` list
-      (`plan-format.md` §4).
+      (`plan-format.md` §1). The steps inside an `opaque` step are renamed through its `inner` list, an AI
+      agent's model, memory and tools included; a tool's name is what the agent calls it by (`plan-format.md` §4).
 - [ ] `engini workflows search '<text>' --kind trigger|action|block [--app <slug>]` per step. Pick the slug; never
       invent one. The catalog can hold duplicate, draft or test copies of an app, each with its own connections:
       prefer the plain app slug (`gmail`, `outlook`, ...), confirm it has connections via `engini workflows

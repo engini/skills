@@ -76,7 +76,7 @@ The server is the source of truth: when this file and the live tool output (`get
 | `cases` / `default` | `switch` only | `cases`: `[{value, steps}]`, 1-50, distinct values; `default`: step list, may be empty or left out (§3) |
 | `onFailure` | any step but the trigger and `opaque` | step list run when the step fails, beside it in the same container (§1h); `[]` is `FAILURE_PATH_EMPTY` - leave it out for none |
 | `ref` | `opaque` only | the existing StepNo it keeps; its key must be `s{ref}` |
-| `inner` | `opaque` only, as read back | `[{ref, title}]`: the steps inside it, at any depth. Change a `title` (1-128 characters) to rename that step only; an unchanged or left-out one keeps the name (§4) |
+| `inner` | `opaque` only, as read back | `[{ref, title}]`: the steps inside it, at any depth. Change a `title` (1-128 characters; an AI agent's tool: its name rule, §4) to rename that step only; an unchanged or left-out one keeps the name (§4) |
 | `filters` / `top` / `sorts` | list `action` | see §1b; only when the tool's schema `query` offers them |
 | `advancedFilter` / `offset` | Sort & Filter only | see §1g (`QUERY_OPTION_NOT_ALLOWED` on any other tool) |
 | `sample` / `mapDictionary` | `sample`: Parse JSON and the built-in webhook trigger; `mapDictionary`: Parse JSON only | see §1g and §1a.1 (`PARSE_JSON_ONLY_MEMBER` on any other tool step; ignored on a block) |
@@ -546,7 +546,9 @@ does not offer it); the user adds it in the designer.
   they are copied byte-for-byte (with their whole body for a container). The only edits are names, when the user asks
   to rename a step: the opaque step's own `title`, or the `title` of an entry in its `inner` list (the steps inside
   it, at any depth). Either changes the display name only.
-- `inner` lists no Yes/No or Case branch rows and no AI agent's model, memory or tools. Never change a `ref` there or
+- `inner` lists no Yes/No or Case branch rows and no AI agent's tool set row. It does list an AI agent's model, memory
+  and tools, also when the opaque step is the agent itself. A tool's name is what the agent calls it by, so a tool's
+  new `title` must be 1-128 of `[a-z0-9_]`, unique on that agent (`INVALID_AI_TOOL`). Never change a `ref` there or
   add an entry: a step that is not inside that opaque step, or one listed twice, is `OPAQUE_REF_NOT_FOUND`.
 - Do not change a step between container and plain in place (`STEP_KIND_CHANGED`): drop it and add a new key.
 - A `switch` reads back with its cases in order; a case the plan drops is removed with its steps. A switch the plan

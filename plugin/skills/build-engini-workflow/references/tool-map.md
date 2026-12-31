@@ -207,7 +207,7 @@ Compiler checks:
 | `AUTO_CONNECTION_UNPUBLISHED_APP` | warning | `auto` picked a connection on an unpublished app - give the published app's connection id |
 | `INVALID_AI_MEMORY` | error | `memory` needs `sessionId`; `windowLength` 0-100 |
 | `INVALID_AI_AGENT` | error | Literal `MaxIterations` outside 1-50 |
-| `INVALID_AI_TOOL` | error | Tool `name` not `[a-z0-9_]` 1-128 / duplicate in the AI agent, no `tool`, or a description too long / multi-line / holding `{{` `##` `@@` or markup |
+| `INVALID_AI_TOOL` | error | Tool `name` not `[a-z0-9_]` 1-128 / duplicate in the AI agent, no `tool`, or a description too long / multi-line / holding `{{` `##` `@@` or markup. On `inner`: a tool's new `title` outside that name rule, or already used on the agent |
 | `AI_TOOL_INPUT_CONFLICT` | error | Same field in a tool's `inputs` and `aiInputs`: pick one |
 | `TOO_MANY_AI_TOOLS` | error | More than 50 tools on one agent |
 | `AI_TOOL_NOT_ALLOWED` | error | Tool is not a plain connector action (block, container, AI Agents app action, authenticated HTTP), or an `aiInputs` field is a URL/host/credential: set it in `inputs` or on the connection |
