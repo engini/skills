@@ -9,7 +9,7 @@ are the values the platform ships; the live schema wins if they differ.
 |---|---|---|---|
 | `if` | `condition`, `then`, `else` | none (the condition is not an input) | compile |
 | `foreach` | `items`, `do` | none (`items` becomes the `data` input) | compile |
-| `init_variable` | `inputs`, or `inputs` + `value`/`valueTypes` for an object/array (`plan-format.md` §1f) | `NAME` text, `TYPE` option id, `VALUE` (not with `value`) | compile + schema |
+| `init_variable` | `inputs`, or `inputs` + `value`/`valueTypes` for an object/array (`plan-format.md` §1f) | `NAME` text that says what it holds (give the step a `title` too), `TYPE` option id, `VALUE` (not with `value`) | compile + schema |
 | `set_variable` | `inputs` | `VARIABLE` = the init step's key, `VALUE` | compile + schema |
 | `delay` | `inputs` | `COUNT` (default `1`), `UNIT` option id | schema (unverified live) |
 | `stop` | `inputs` | `status` option id (default `1`) | schema (unverified live) |

@@ -13,9 +13,9 @@ plan format, not a compiled result: compile it before relying on it, and fix wha
   "name": "Flo R1 - variable and delay",
   "trigger": { "key": "start", "tool": "builtin_tools.Button" },
   "steps": [
-    { "key": "counter", "type": "init_variable",
-      "inputs": { "NAME": "counter", "TYPE": "<VARTYPE option id, e.g. integer>", "VALUE": "0" } },
-    { "key": "bump", "type": "set_variable", "inputs": { "VARIABLE": "counter", "VALUE": "1" } },
+    { "key": "runCount", "type": "init_variable", "title": "Start run count",
+      "inputs": { "NAME": "runCount", "TYPE": "<VARTYPE option id, e.g. integer>", "VALUE": "0" } },
+    { "key": "bump", "type": "set_variable", "inputs": { "VARIABLE": "runCount", "VALUE": "1" } },
     { "key": "wait", "type": "delay", "inputs": { "COUNT": "5", "UNIT": "<UNIT option id, e.g. 1 = Minute>" } },
     { "key": "done", "type": "stop", "inputs": { "status": "<status option id, e.g. 1 = Success>" } }
   ]
@@ -29,17 +29,17 @@ plan format, not a compiled result: compile it before relying on it, and fix wha
   "name": "Flo R2 - if / else",
   "trigger": { "key": "start", "tool": "builtin_tools.Button" },
   "steps": [
-    { "key": "flag", "type": "init_variable",
-      "inputs": { "NAME": "flag", "TYPE": "<VARTYPE option id, e.g. string>", "VALUE": "yes" } },
+    { "key": "approvalAnswer", "type": "init_variable", "title": "Set approval answer",
+      "inputs": { "NAME": "approvalAnswer", "TYPE": "<VARTYPE option id, e.g. string>", "VALUE": "yes" } },
     { "key": "check", "type": "if",
-      "condition": { "left": "{{flag}}", "op": "eq", "right": "yes" },
+      "condition": { "left": "{{approvalAnswer}}", "op": "eq", "right": "yes" },
       "then": [ { "key": "ok", "type": "stop", "inputs": { "status": "<status option id, e.g. 1 = Success>" } } ],
       "else": [ { "key": "fail", "type": "stop", "inputs": { "status": "<status option id, e.g. 2 = Failure>" } } ] }
   ]
 }
 ```
 
-Checks: the variable reference form `{{flag}}` (no path) is itself unverified - if it compiles to
+Checks: the variable reference form `{{approvalAnswer}}` (no path) is itself unverified - if it compiles to
 `UNKNOWN_OUTPUT_PATH`/`REFERENCE_NO_OUTPUT`, tell the user and leave the condition for the designer.
 
 ## R3. Send an email - verified (compiles clean)
@@ -95,12 +95,12 @@ loop only. When a step's output is an object that holds a list, `items` is `{{<k
   "name": "Flo R5 - count rows",
   "trigger": { "key": "start", "tool": "<trigger slug that returns a list>" },
   "steps": [
-    { "key": "total", "type": "init_variable",
-      "inputs": { "NAME": "total", "TYPE": "<VARTYPE option id, e.g. integer>", "VALUE": "0" } },
+    { "key": "rowCount", "type": "init_variable", "title": "Start row count",
+      "inputs": { "NAME": "rowCount", "TYPE": "<VARTYPE option id, e.g. integer>", "VALUE": "0" } },
     { "key": "each", "type": "foreach", "items": "{{start}}",
       "do": [
         { "key": "add", "type": "set_variable",
-          "inputs": { "VARIABLE": "total", "VALUE": "@@add({{total}}, 1)" } }
+          "inputs": { "VARIABLE": "rowCount", "VALUE": "@@add({{rowCount}}, 1)" } }
       ] }
   ]
 }
@@ -120,8 +120,8 @@ dropped silently.
   "name": "Flo R6 - one object variable",
   "trigger": { "key": "deal", "tool": "<trigger slug>" },
   "steps": [
-    { "key": "ctx", "type": "init_variable",
-      "inputs": { "NAME": "ctx", "TYPE": "object" },
+    { "key": "dealSummary", "type": "init_variable", "title": "Collect deal details",
+      "inputs": { "NAME": "dealSummary", "TYPE": "object" },
       "value": {
         "customer": { "name": "{{deal.<name field>}}", "amount": "{{deal.<amount field>}}", "since": "2027-01-31" },
         "lines": [ { "sku": "A-1", "qty": 2 }, { "sku": "B-7", "qty": 1 } ],
@@ -194,23 +194,23 @@ failure path, never move or delete an existing one.
   "name": "Flo R9 - poll until done",
   "trigger": { "key": "start", "tool": "<trigger slug>" },
   "steps": [
-    { "key": "state", "type": "init_variable",
-      "inputs": { "NAME": "state", "TYPE": "<VARTYPE option id, e.g. string>", "VALUE": "pending" } },
+    { "key": "jobStatus", "type": "init_variable", "title": "Start job status",
+      "inputs": { "NAME": "jobStatus", "TYPE": "<VARTYPE option id, e.g. string>", "VALUE": "pending" } },
     { "key": "poll", "type": "do_while",
-      "condition": { "left": "{{state}}", "op": "ne", "right": "done" },
+      "condition": { "left": "{{jobStatus}}", "op": "ne", "right": "done" },
       "inputs": { "count": "20", "timeout": "10" },
       "do": [
         { "key": "check", "tool": "<status action slug>", "connection": "<connection id>", "inputs": {} },
-        { "key": "keep", "type": "set_variable", "inputs": { "VARIABLE": "state", "VALUE": "{{check.<status field>}}" } },
+        { "key": "keep", "type": "set_variable", "inputs": { "VARIABLE": "jobStatus", "VALUE": "{{check.<status field>}}" } },
         { "key": "pause", "type": "delay", "inputs": { "COUNT": "1", "UNIT": "<UNIT option id, e.g. 1 = Minute>" } }
       ] }
   ]
 }
 ```
 
-The condition is checked before each pass, against variables and steps before the loop only: it reads `state`, which
+The condition is checked before each pass, against variables and steps before the loop only: it reads `jobStatus`, which
 the body sets. A condition on `{{check.status}}` would never change (`DO_WHILE_CONDITION_STATIC`). The loop has no
-output: later steps read `{{state}}`, not `{{poll...}}`.
+output: later steps read `{{jobStatus}}`, not `{{poll...}}`.
 
 ## R10. Sort, filter and reshape a list - unverified - compile pending (slugs verified)
 

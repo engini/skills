@@ -135,6 +135,7 @@ Shape checks (nothing compiles until these are fixed):
 |---|---|
 | `UNKNOWN_STEP_TYPE` | `type` must be one of the 12 in `plan-format.md` §0 |
 | `INVALID_KEY` / `DUPLICATE_KEY` | Letter first, `[A-Za-z0-9_]`, ≤40, unique plan-wide |
+| `INVALID_TITLE` | A step's `title` is blank or over 128 characters - shorten it, or leave it out to keep the step's name |
 | `MISSING_TRIGGER` / `NULL_STEP` | Add the trigger; remove null entries |
 | `MISSING_CONDITION` / `UNKNOWN_OPERATOR` | `if` needs `condition.left` + `op` from `eq ne gt gte lt lte contains empty notempty` |
 | `MISSING_ITEMS` | `foreach` needs `items` |
