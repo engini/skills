@@ -210,8 +210,9 @@ Show the proposal table from `agent-rules.md`, then wait - no write before appro
   (`sha256sum` where `shasum` is missing.) It binds the approval to this target, account, folder, workflow and the
   whole plan - change any input and it changes. It is not a security control.
 - Last line: "Approve to create <name> in <account> / <workspace> / <environment>? Reply with the fingerprint
-  <xxxxxxxx>, or give the workflow, a variable or a step a different name." Never skip the name part for a new
-  workflow, even when the name is the user's own.
+  <xxxxxxxx>, or give the workflow a different name." With a **Names** list, the line ends "...or give the workflow,
+  or anything listed under Names, a different name." Never skip the name part for a new workflow, even when the name
+  is the user's own.
 - **A different name** -> set it in the plan (`name`; a variable's `inputs.NAME`; a step's `title`), re-compile after
   a variable or step change, recompute the fingerprint and show the changed lines and fingerprint, then wait again. The
   names are in the plan (the workflow's also in the header line), so the old fingerprint no longer holds.
