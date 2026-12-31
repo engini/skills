@@ -543,7 +543,8 @@ does not offer it); the user adds it in the designer.
   `KEY_COLLISION`.
 - Steps the decompiler cannot express come back `{"key":"s7","type":"opaque","ref":7}`. Leave them exactly as they are;
   they are copied byte-for-byte (with their whole body for a container). The one member you may add is `title`, when
-  the user asks to rename that step: it changes the display name only.
+  the user asks to rename that step: it changes the display name only. A step carried inside an `opaque` container is
+  not in the plan: the user renames it in the designer.
 - Do not change a step between container and plain in place (`STEP_KIND_CHANGED`): drop it and add a new key.
 - A `switch` reads back with its cases in order; a case the plan drops is removed with its steps. A switch the plan
   could not rebuild exactly (no case, no Default, two cases with the same value) reads back `opaque`.
