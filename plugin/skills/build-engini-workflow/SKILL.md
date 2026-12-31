@@ -244,9 +244,10 @@ Show the proposal table from `agent-rules.md`, then wait - no write before appro
       inputs are cleared). An omitted `title` keeps the saved step name (a step whose tool changes gets the new tool's
       default). When you change a step's tool or a model's provider, drop the `title` you read back, unless the name
       still fits or the user asked to keep it. When you add, remove or reorder `switch` cases, give each case its
-      `title`: a name stays with its position. Rename an existing step or variable only when the user asks; a step rename, `opaque` included,
-      is its `title` alone. A step inside an `opaque` step is renamed by the `title` of its `inner` entry, the one
-      change to make there.
+      `title`: a name stays with its position. A case read back without a `title` has the default name `Case`: when its
+      position changes, send it with that as its `title`. Rename an existing step or variable only when the user asks; a
+      step rename, `opaque` included, is its `title` alone. A step inside an `opaque` step is renamed by the `title` of
+      its `inner` entry, the one change to make there.
 - [ ] `engini workflows compile --file - --base-workflow-id <id> <<'EOF'`; repair; show the user the diff (steps
       added, changed, removed) with the fingerprint, and STOP for approval.
 - [ ] `engini workflows update <id> --file - --expected-revision-id <revisionId> <<'EOF'` with the approved plan.

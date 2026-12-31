@@ -556,8 +556,10 @@ does not offer it); the user adds it in the designer.
   add an entry: a step that is not inside that opaque step, or one listed twice, is `OPAQUE_REF_NOT_FOUND`.
 - Do not change a step between container and plain in place (`STEP_KIND_CHANGED`): drop it and add a new key.
 - A `switch` reads back with its cases in order; a case the plan drops is removed with its steps. Cases are matched
-  by position and a name stays with its position: when you add, remove or reorder cases, give each case its `title`. A switch the plan
-  could not rebuild exactly (no case, no Default, two cases with the same value) reads back `opaque`.
+  by position and a name stays with its position: when you add, remove or reorder cases, give each case its `title`.
+  A case read back without a `title` has the default name `Case`: when its position changes, send it with that as its
+  `title`. A switch the plan could not rebuild exactly (no case, no Default, two cases with the same value) reads back
+  `opaque`.
 - Failure handlers read back under their failing step's `onFailure`; a handler that cannot be said that way (shared
   by two steps, or a step that runs either way) stays listed after the success chain - keep it where it is.
 - Existing Sort & Filter steps now read back as typed `action` steps with their `filters` / `sorts` / `top` /
