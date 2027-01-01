@@ -141,6 +141,10 @@ engini_workflows_rerun_execution
 - [ ] Workflow name (new workflow only): use the user's if they gave one. Otherwise draft a short one from the
       trigger and the main action (e.g. `New Monday lead -> email sales`, max 64 chars) - the proposal marks it
       *suggested* and asks the user to keep or change it (§4).
+- [ ] One value, several outcomes: when three or more outcomes depend on one value being equal to something, use one
+      `switch`: a case per value, the rest in `default` (`plan-format.md` §3). Never nest `if`s for this. Use `if` for
+      two outcomes, ranges, "contains" or conditions on different values. A saved workflow keeps its `if`s unless the
+      user asks to change them.
 - [ ] Variable and step names: an `init_variable` step's `inputs.NAME` says what the variable holds (`orderTotal`, not
       `total`, `ctx`, `counter`, `flag` or `state`), and the step gets a display name in `title` (`Start order total`).
       Use the user's names if they gave them; otherwise the proposal marks them *suggested* (§4). Offer no other rename
