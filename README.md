@@ -21,6 +21,9 @@ claude plugin marketplace add engini/skills
 claude plugin install engini@engini
 ```
 
+Then turn on auto-update, which is off by default: in a session run `/plugin`, open **Marketplaces**, select **engini**
+and choose **Enable auto-update**.
+
 **Codex**
 
 ```text

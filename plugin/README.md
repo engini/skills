@@ -34,8 +34,11 @@ claude plugin install engini@engini
 The marketplace pins Flo to a **release tag**: you install the last tagged release, never unreleased work on `main`.
 To stay on one reviewed release even when you update, add the marketplace pinned to its tag instead:
 `claude plugin marketplace add https://github.com/engini/skills.git#vX.Y.Z` (the release notes give the tag).
-Claude Code does not update plugins on its own; neither tool signs or verifies a plugin, so the pinned form is the
-one to use if you review what you install.
+Neither tool signs or verifies a plugin, so the pinned form is the one to use if you review what you install.
+
+**Turn on auto-update (Claude Code).** It is off by default, so new releases, guard fixes included, do not reach you.
+Inside a session run `/plugin`, open **Marketplaces**, select **engini** and choose **Enable auto-update**. Leave it
+off if you review each release before you install it.
 
 **Codex**
 
@@ -440,6 +443,7 @@ install `engini`, and until it is installed the plugin, its guard included, is o
 Then start a **new session** and run the install check above for `engini@engini`. If `skills@engini` (or
 `workflow@engini`) is still listed, `/plugin uninstall` it. If your `settings.json` (user or project) still names the
 old plugin - an `enabledPlugins` entry, or an `extraKnownMarketplaces` entry added for it - remove that entry.
+While you are there, turn on auto-update (`/plugin` → **Marketplaces** → **engini** → **Enable auto-update**).
 
 **Codex** does not move installs: remove the **skills** (or **workflow**) plugin in `/plugins`, install **engini** from
 the same browser, and start a new session.
@@ -469,8 +473,9 @@ from the browser. Start a new session afterwards.
 ## Updating and uninstalling
 
 - **Update:** `/plugin marketplace update engini`, then reinstall (`/plugin install engini@engini`); in Codex,
-  upgrade from `/plugins`. Neither tool updates Flo on its own, so a fix to the never list or the guard reaches you
-  only when you update. Release notes flag every such change and give the guard script's SHA-256.
+  upgrade from `/plugins`. By default neither tool updates Flo on its own, so a fix to the never list or the guard
+  reaches you only when you update; in Claude Code you can turn auto-update on (see Install). Release notes flag every
+  such change and give the guard script's SHA-256.
 - **Uninstall:** `/plugin uninstall engini@engini` (Claude Code) or remove it in `/plugins` (Codex). Remove the
   safety block from your settings if you no longer want it.
 
