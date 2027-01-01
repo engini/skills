@@ -142,7 +142,8 @@ engini_workflows_rerun_execution
       trigger and the main action (e.g. `New Monday lead -> email sales`, max 64 chars) - the proposal marks it
       *suggested* and asks the user to keep or change it (§4).
 - [ ] One value, several outcomes: when three or more outcomes depend on one value being equal to something, use one
-      `switch`: a case per value, the rest in `default` (`plan-format.md` §3). Never nest `if`s for this. Use `if` for
+      `switch`: a case per value (one value each, never a list), the rest in `default` (it counts as one outcome, even
+      when empty; `plan-format.md` §3). Never nest `if`s for this. Use `if` for
       two outcomes, ranges, "contains" or conditions on different values. A saved workflow keeps its `if`s unless the
       user asks to change them.
 - [ ] Variable and step names: an `init_variable` step's `inputs.NAME` says what the variable holds (`orderTotal`, not
