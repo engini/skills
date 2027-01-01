@@ -40,6 +40,10 @@ Neither tool signs or verifies a plugin, so the pinned form is the one to use if
 Inside a session run `/plugin`, open **Marketplaces**, select **engini** and choose **Enable auto-update**. Leave it
 off if you review each release before you install it.
 
+No **Enable auto-update** entry? Claude Code hides it when its own updates are switched off (`DISABLE_AUTOUPDATER`,
+`DISABLE_UPDATES` or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` set to `1`). Unless your organisation switched them off
+on purpose, add `"FORCE_AUTOUPDATE_PLUGINS": "1"` under `env` in your Claude Code `settings.json` and restart it.
+
 **Codex**
 
 ```text
