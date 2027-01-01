@@ -101,7 +101,7 @@ Removing it is a deliberate downgrade: only your own settings would be left. Whi
 | **project settings that run commands** (a prompt) | The change touches hooks, the status line, a credential helper, MCP server approval or `env` | Read every command in the change before you approve; they run in every later session |
 | **guard settings** | The change adds, changes or removes `disableAllHooks`, `enabledPlugins`, `extraKnownMarketplaces` or an env variable that changes how hooks start | Make that change yourself |
 | **settings change not checkable** | The guard could not apply the edit exactly (old text not found once, result not JSON, file over 1 MB) | Have the agent re-read the file and retry, or Write the whole file |
-| **settings from the shell** | A shell command changes a `.claude` settings file, or reads it with more than `cat`/`grep`/`jq`/`git add/diff/log` and plain arguments | Let the agent use the Edit or Write tool, or make the change yourself |
+| **settings from the shell** | A shell command changes a `.claude` settings file, or reads it with more than `cat`/`grep`/`jq`/`git add/diff/log` and plain or quoted arguments | Let the agent use the Edit or Write tool, or make the change yourself |
 | **unreadable hook input** | The guard could not read what Claude Code sent it, so it refused (it fails closed) | Update Claude Code; if it persists, report it |
 
 To work without the guard for a session: `/plugin disable engini@engini` (this removes all of its protections).

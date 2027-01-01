@@ -128,9 +128,12 @@ comment on a record, attach a file, read a table's columns and history, create a
 words ("in my Leads table, set Stage to Won for the records owned by Ann") or call it as `/engini:engini-tables`. It
 works through the native `engini tables` commands on your own login, the same way Flo does.
 
-- **It reads first** - the table, its columns and the records a change touches - and **proposes before it writes**:
-  the target account, the table, the exact command and what changes (for a change by filter, how many records the
-  filter matches now). Nothing is written until you approve.
+- **It reads first** - the table, its columns and the records a change touches. **A single change you asked for just
+  runs** (add or edit a record, comment, attach a file, change a column or view) and is then reported.
+- **It proposes first** before a bulk change (by filter, in a batch or record by record), or when it would have to
+  guess the target or a value: the target account, the table, the exact command and what changes (for a change by
+  filter, how many records the filter matches now). Nothing is written until you approve. Claude Code itself may still
+  ask you to allow a command.
 - **It never deletes, and never changes who may open a table, on its own.** It runs one of these only when you
   explicitly ask for exactly that action on that table, and the guard asks you to approve each one: deleting records
   (one, by filter or in a batch), columns, views or comments, and `engini tables access grant|revoke|public`. Any
@@ -181,7 +184,7 @@ Four layers stand between them and your account. Only the last one is a boundary
    **A project's own `.claude` folder.** Read-only commands pass (`ls .claude`, `git add .claude`,
    `grep -rn x .claude`, a `cd` into a folder inside it then `ls`) when every command in the chain only reads and every argument
    is a plain word. A project's `settings.json` or `settings.local.json` in `.claude` may only be **read** from the
-   shell (`cat`, `grep`, `jq`, `git add|diff|log`, plain arguments, no redirects). A change goes through the Edit
+   shell (`cat`, `grep`, `jq`, `git add|diff|log`, plain or quoted arguments, no redirects). A change goes through the Edit
    or Write tool, and the guard **asks you first**; the prompt shows the change. The guard reads the file as it
    will be after the change: adding, changing or removing `disableAllHooks`, `enabledPlugins`,
    `extraKnownMarketplaces`, or an environment variable that changes how hooks start (`PATH`, `PYTHON*`, `HOME`,
@@ -282,7 +285,7 @@ Codex they are all there is.
   key; this is the widest control by far.
 - The `ask` rules make Claude Code ask **you**, outside the conversation, before every create or update (`engini
   workflows create|update`), before each of the four never-verbs and their CLI forms, before every `engini tables`
-  delete and access change (tables writes need no prompt: the skill proposes them first; only the Claude Code guard
+  delete and access change (tables writes have no rule: the skill runs a single one you asked for and proposes bulk ones; only the Claude Code guard
   asks about a `tables create` that makes a table public - these rules cannot see `--public` or `isPublic`), and before the key-handling commands (`engini login`, `engini connect`, `engini connections
   create|update|delete`, `engini connections auth-providers create|update`, `engini login --api-key`) - the approvals
   the model cannot give itself. With Flo's guard installed those last commands are refused outright when the agent
@@ -381,7 +384,7 @@ prefix_rule(pattern = ["engini", "workflows", "rerun"], decision = "prompt", jus
 prefix_rule(pattern = ["engini", "workflows", "enable"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
 prefix_rule(pattern = ["engini", "workflows", "disable"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
 prefix_rule(pattern = ["engini", "executions", "rerun"], decision = "prompt", justification = "Flo calls this only when you asked for exactly this action on this workflow")
-# Engini tables: a prompt before every delete or access change (writes need none: the skill proposes first).
+# Engini tables: a prompt before every delete or access change (writes need none: the skill proposes bulk ones).
 prefix_rule(pattern = ["engini", "tables", "delete"], decision = "prompt", justification = "the skill runs this only when you asked for exactly this action on this table")
 prefix_rule(pattern = ["engini", "tables", "columns", "delete"], decision = "prompt", justification = "the skill runs this only when you asked for exactly this action on this table")
 prefix_rule(pattern = ["engini", "tables", "views", "delete"], decision = "prompt", justification = "the skill runs this only when you asked for exactly this action on this table")

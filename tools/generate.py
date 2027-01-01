@@ -99,7 +99,7 @@ def readme_block(r):
         rules.append('prefix_rule(pattern = %s, decision = "prompt", '
                      'justification = "Flo calls this only when you asked for exactly this action on this workflow")'
                      % json.dumps(['engini'] + list(c)))
-    rules.append('# Engini tables: a prompt before every delete or access change (writes need none: the skill proposes first).')
+    rules.append('# Engini tables: a prompt before every delete or access change (writes need none: the skill proposes bulk ones).')
     for c in r['tables_ask']:
         rules.append('prefix_rule(pattern = %s, decision = "prompt", '
                      'justification = "the skill runs this only when you asked for exactly this action on this table")'

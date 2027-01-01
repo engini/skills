@@ -6,8 +6,8 @@ Engini's agent plugins for **Claude Code** and **Codex**. Today it holds one plu
   post to Slack"). Flo designs the workflow, dry-runs it against your own Engini account, shows you a proposal, and
   creates it **only after you approve** - always **turned off**.
 - **engini-tables**, a skill for the data in your Engini Tables: read and query records, add or change them, comment,
-  attach files. It reads first, proposes before any write, and deletes or changes access only when you ask for
-  exactly that.
+  attach files. It reads first, runs a single change you asked for and reports it, proposes before bulk changes, and
+  deletes or changes access only when you ask for exactly that.
 
 **Read [plugin/README.md](plugin/README.md) before you install**: what you need (an Engini workspace-scoped API key,
 the `engini` CLI), how to check the install, the safety settings to paste, and what Flo will never do on its own.

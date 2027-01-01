@@ -157,7 +157,7 @@ def main(argv):
         listed = re.findall(r'^engini tables [a-z -]+$', b or '', re.M)
         if listed != ['engini ' + ' '.join(c) for c in rules['tables_ask']]:
             fails.append('engini-tables SKILL.md body ask block lists %s, rules.json has %s' % (listed, rules['tables_ask']))
-        for need in ('only when the user explicitly asks', 'own terminal', 'not with `!`', 'Propose before you write'):
+        for need in ('only when the user explicitly asks', 'own terminal', 'not with `!`', 'Write what the user asked for; propose the rest'):
             if need not in tparts[1]:
                 fails.append('engini-tables SKILL.md: no %r rule' % need)
     commands = read(root, TABLES_DIR + '/references/commands.md')
