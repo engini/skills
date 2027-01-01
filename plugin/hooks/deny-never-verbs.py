@@ -53,8 +53,9 @@ R_UNREADABLE = ASK_TOKEN + ": unreadable tool name. The tool or command name in 
 R_RAW_KEY = DENY_TOKEN + ": raw-key command. This engini command takes or stores an API key (connect, login, connections create/update/delete, auth-providers create/update, --api-key). Do not run it and do not ask the user to paste a key into the chat. Stop and tell the user to run the command in their OWN terminal, outside Claude Code and Codex - not with the ! prefix: in Claude Code's ! mode the input is not a terminal, so the CLI cannot hide the key. Give the exact command with no key in it (for example: engini login, or engini connect engini_workflows and choose auth method 1, x-api-key), never --api-key or a key in the arguments or environment, and ask them to tell you when it is done."
 R_SETTINGS = ASK_TOKEN + ": project settings. This changes a settings file in this project's .claude folder. A project's settings file can switch hooks off, this guard included, or change what Claude may run without asking you. Approve only if you asked for this change and the path is your project's own .claude folder, not the one in your home folder."
 R_SETTINGS_CMD = ASK_TOKEN + ": project settings that run commands. This change adds, changes or removes hooks, a status line, a credential helper or environment variables in a project's .claude settings file. Those run commands on this machine, with your permissions, in every later session in this project, without asking you again. Approve only if you asked for exactly this change and have read every command in it."
-R_TABLES = ASK_TOKEN + ": tables command to check. Either the skill does not know this engini tables command (a typo such as records list, or a newer CLI), or it deletes something (records, columns, views, comments) or changes who may open a table. Approve only if you know what it does and asked for exactly that action on that table."
-ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_TABLES))
+R_TABLES = ASK_TOKEN + ": tables delete or access change. This engini tables command deletes a table's records, columns, views or comments, or changes who may open a table, which the agent runs only when you asked for exactly that action on that table. Approve only if you did."
+R_TABLES_UNKNOWN = ASK_TOKEN + ": unknown tables command. The skill does not know this engini tables command (a typo, or a newer CLI), so it could change or delete data. Approve only if you know what it does."
+ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_TABLES, R_TABLES_UNKNOWN))
 R_KEY_READ = DENY_TOKEN + ": key read. This reads the engini CLI's stored login, an Engini key variable or the whole environment. Only a presence test such as [ -n \"$ENGINI_API_KEY\" ] is allowed."
 R_SELF = DENY_TOKEN + ": protected file. This changes Flo's guard hook or your agent settings. Change those yourself."
 R_SETTINGS_OFF = DENY_TOKEN + ": guard settings. This change to a .claude settings file adds, changes or removes disableAllHooks, enabledPlugins or extraKnownMarketplaces, or an environment variable that changes how hooks start (PATH, PYTHON*, HOME, CLAUDE_CONFIG_DIR and similar), so it could switch Flo's guard off. Do not retry it another way: show the user the exact change and let them make it themselves."
@@ -69,6 +70,8 @@ SHELL_TOOLS = ('Bash', 'PowerShell')
 MAX_DEPTH = 24
 SLUG_SHAPE = re.compile(r'[A-Za-z0-9_-]+\Z')
 ID_SHAPE = re.compile(r'[A-Za-z0-9-]+\Z')
+# the tables words asked about as a delete or access change; any other unknown word is asked about as unknown
+TABLES_GATED = frozenset(['delete', 'delete-by-filter', 'grant', 'public', 'revoke'])
 REDIRECT = re.compile(r'\d*(?:<<<|<<|>>|>\||[<>])')
 # One `engini tables comments add|reply|edit` and nothing else: plain words around ONE quoted --text/--html value that
 # the shell cannot expand (single quotes, or double quotes with no `$`, backtick or backslash). The value is the
@@ -309,7 +312,7 @@ def _tables_path(words):
         if not SLUG_SHAPE.match(w):
             return R_UNREADABLE
         if w.lower() not in TABLES_KNOWN[path]:
-            return R_TABLES
+            return R_TABLES if w.lower() in TABLES_GATED else R_TABLES_UNKNOWN
         path += ' ' + w.lower()
     return None
 

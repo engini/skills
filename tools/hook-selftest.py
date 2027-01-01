@@ -391,7 +391,7 @@ ROWS = [
     ('ask', '1t', 'a quoted value glued to a substitution', B("engini tables comments add t-leads 5 --text 'x'\"$(engini tables records delete t-leads 5)\""), 'tables'),
     ('ask', '1t', 'a second --text that runs a delete', B("engini tables comments add t-leads 5 --text 'x' --text \"$(engini tables records delete t-leads 5)\""), 'tables'),
     ('ask', '1t', 'comments delete with a --text', B("engini tables comments delete t-leads 5 9 --text 'x'"), 'tables'),
-    ('ask', '1t', 'an unknown tables command', B('engini tables records list t-leads'), 'tables'),
+    ('ask', '1t', 'an unknown tables command', B('engini tables records list t-leads'), 'tables-unknown'),
     ('allow', '1t', 'comments react', B('engini tables comments react <table_id> 5 9 "+1"'), None),
     ('allow', '1t', 'files upload', B('engini tables files upload <table_id> 5 --column File1 --file ./spec.pdf'), None),
     ('allow', '1t', 'files download', B('engini tables files download <table_id> 5 <file_id> -o ./spec.pdf'), None),
@@ -408,7 +408,7 @@ ROWS = [
     ('ask', '1t', 'table delete (no such command yet)', B('engini tables delete <table_id>'), 'tables'),
     ('ask', '1t', 'access public on', B('engini tables access public <table_id> on'), 'tables'),
     ('ask', '1t', 'access grant', B('engini tables access grant <table_id> ann@example.com --role member'), 'tables'),
-    ('ask', '1t', 'deprecated attach-link', B('engini tables files attach-link <table_id> 5 --column File1 --url https://example.com/a'), 'tables'),
+    ('ask', '1t', 'deprecated attach-link', B('engini tables files attach-link <table_id> 5 --column File1 --url https://example.com/a'), 'tables-unknown'),
     ('ask', '1t', 'root --profile before tables delete', B('engini --profile prod tables records delete <table_id> 5'), 'tables'),
     ('ask', '1t', 'root --profile before access public', B('engini --profile prod tables access public <table_id> on'), 'tables'),
     ('ask', '1c', 'root --profile before workflows delete', B('engini --profile prod workflows delete 42'), 'never'),
@@ -481,7 +481,7 @@ OPEN_ON_PURPOSE = [
 KINDS = {'never': 'R_NEVER', 'unreadable': 'R_UNREADABLE', 'rawkey': 'R_RAW_KEY', 'keyread': 'R_KEY_READ',
          'self': 'R_SELF', 'bad': 'R_BAD_INPUT', 'settings': 'R_SETTINGS', 'cmd': 'R_SETTINGS_CMD',
          'off': 'R_SETTINGS_OFF', 'unchecked': 'R_SETTINGS_UNCHECKED', 'shell': 'R_SETTINGS_SHELL',
-         'tables': 'R_TABLES'}
+         'tables': 'R_TABLES', 'tables-unknown': 'R_TABLES_UNKNOWN'}
 
 
 def load(path):
@@ -774,12 +774,12 @@ def reason_fails(h):
             fails.append('_account_home is not the OS account home')
     except (ImportError, KeyError):
         pass
-    for name in ('R_NEVER', 'R_UNREADABLE', 'R_SETTINGS', 'R_SETTINGS_CMD', 'R_TABLES'):
+    for name in ('R_NEVER', 'R_UNREADABLE', 'R_SETTINGS', 'R_SETTINGS_CMD', 'R_TABLES', 'R_TABLES_UNKNOWN'):
         t = getattr(h, name)
         if not t.startswith(h.ASK_TOKEN) or 'Approve only if' not in t or h.DENY_TOKEN in t:
             fails.append('%s is not a plain ask reason' % name)
-    if set(h.ASK_REASONS) != {h.R_NEVER, h.R_UNREADABLE, h.R_SETTINGS, h.R_SETTINGS_CMD, h.R_TABLES}:
-        fails.append('ASK_REASONS is not exactly {R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_TABLES}')
+    if set(h.ASK_REASONS) != {h.R_NEVER, h.R_UNREADABLE, h.R_SETTINGS, h.R_SETTINGS_CMD, h.R_TABLES, h.R_TABLES_UNKNOWN}:
+        fails.append('ASK_REASONS is not exactly {R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_TABLES, R_TABLES_UNKNOWN}')
     for need in ('deletes', 'who may open a table', 'exactly that action'):
         if need not in h.R_TABLES:
             fails.append('R_TABLES lost %r' % need)
