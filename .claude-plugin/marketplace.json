@@ -18,8 +18,8 @@
         "source": "git-subdir",
         "url": "https://github.com/engini/skills.git",
         "path": "plugin",
-        "ref": "v0.11.0",
-        "sha": "0a91811a81a1b28556a81d3f60c03e008501875e"
+        "ref": "v0.11.1",
+        "sha": "d708e0fed824ee69b7d8093e2239f858be097cd6"
       },
       "description": "Flo builds and edits Engini workflows in your own Engini account. Proposes before it writes; workflows are always created turned off."
     }
