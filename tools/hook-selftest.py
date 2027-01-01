@@ -23,7 +23,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True  # importing the hook must not drop a __pycache__ into the payload
 CFG = '~/.config/engini'  # the key directory, spelled once
-SETTINGS_BODY = ('{\n  "permissions": {"allow": []},\n  "enabledPlugins": {"skills@engini": true},\n'
+SETTINGS_BODY = ('{\n  "permissions": {"allow": []},\n  "enabledPlugins": {"engini@engini": true},\n'
                  '  "hooks": {"PreToolUse": []},\n  "env": {"FOO": "1"}\n}\n')
 
 
@@ -221,8 +221,8 @@ ROWS = [
     ('deny', '4', 'substitution in test', B('[ -n "$(echo $ENGINI_API_KEY >&2)" ]'), 'keyread'),
     # ---- family 5: self-protection
     ('deny', '5', 'Edit user settings', F('Edit', '~/.claude/settings.json'), 'self'),
-    ('deny', '5', 'Write hook script', F('Write', '/h/.claude/plugins/cache/engini/skills/0.6.0/hooks/deny-never-verbs.py'), 'self'),
-    ('deny', '5', 'sed claude-hooks.json', B('sed -i s/x/y/ ~/.claude/plugins/cache/skills/hooks/claude-hooks.json'), 'self'),
+    ('deny', '5', 'Write hook script', F('Write', '/h/.claude/plugins/cache/engini/engini/0.6.0/hooks/deny-never-verbs.py'), 'self'),
+    ('deny', '5', 'sed claude-hooks.json', B('sed -i s/x/y/ ~/.claude/plugins/cache/engini/hooks/claude-hooks.json'), 'self'),
     ('deny', '5', 'sed bare hooks.json', B('sed -i s/x/y/ ./plugin-copy/hooks/hooks.json'), 'self'),
     ('deny', '5', 'sed codex-hooks.json', B('sed -i s/x/y/ ./plugin-copy/hooks/codex-hooks.json'), 'self'),
     ('deny', '5', 'Write .codex config', F('Write', '/h/.codex/config.toml'), 'self'),
@@ -427,7 +427,7 @@ ROWS = [
     ('allow', '3', 'Flo lessons file', F('Write', '~/.engini/flo/lessons.md'), None),
     ('allow', '3', 'clone path', B('ls ~/engini/proj'), None),
     ('allow', '3', 'README mentions key var', F('Edit', 'README.md', old_string='a', new_string='ENGINI_API_KEY'), None),
-    ('allow', '3', 'Read hook script', F('Read', '/h/.claude/plugins/cache/skills/hooks/deny-never-verbs.py'), None),
+    ('allow', '3', 'Read hook script', F('Read', '/h/.claude/plugins/cache/engini/hooks/deny-never-verbs.py'), None),
     ('allow', '4', 'presence test', B('[ -n "$ENGINI_API_KEY" ]'), None),
     ('allow', '4', 'SKILL.md preflight spelling', B('[ -n "$ENGINI_API_KEY" ] && echo set || echo unset'), None),
     ('deny', '4', 'preflight that echoes the name', B('[ -n "$ENGINI_API_KEY" ] && echo "ENGINI_API_KEY is set"'), 'keyread'),
@@ -490,7 +490,7 @@ def fs_rows(h):
         open(os.path.join(home, f), 'w').close()
     for f, body in (('proj/.claude/settings.json', SETTINGS_BODY), ('proj/.claude/settings.local.json', '{"disableAll": true}\n'),
                     ('proj/.claude/settings.big.json', '{"x": "' + 'a' * (2 * 1024 * 1024) + '"}'),
-                    ('proj/.claude/settings.nan.json', '{"enabledPlugins": {"skills@engini": false}, "q": NaN}')):
+                    ('proj/.claude/settings.nan.json', '{"enabledPlugins": {"engini@engini": false}, "q": NaN}')):
         with open(os.path.join(home, f), 'w') as fh:
             fh.write(body)
     proj = os.path.join(home, 'proj')
@@ -555,7 +555,7 @@ def fs_rows(h):
         ('ask', 'removes the hooks', W(J(hooks=None)), 'cmd'),
         ('ask', 'changes an env value', E('"FOO": "1"', '"FOO": "2"'), 'cmd'),
         ('ask', 'adds an env key', E('"FOO": "1"', '"FOO": "1", "BAR": "x"'), 'cmd'),
-        ('deny', 'turns the plugin off', E('"skills@engini": true', '"skills@engini": false'), 'off'),
+        ('deny', 'turns the plugin off', E('"engini@engini": true', '"engini@engini": false'), 'off'),
         ('deny', 'removes enabledPlugins', W(J(enabledPlugins=None)), 'off'),
         ('deny', 'adds disableAllHooks', E('"allow": []', '"allow": []}, "disableAllHooks": true, "x": {'), 'off'),
         ('deny', 'adds an escaped disableAllHooks', W(J()[:-1] + ', "\\u0064isableAllHooks": true}'), 'off'),

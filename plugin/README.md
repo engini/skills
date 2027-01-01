@@ -26,10 +26,10 @@ honest limit of every safety measure below.
 
 ```text
 claude plugin marketplace add engini/skills
-claude plugin install skills@engini
+claude plugin install engini@engini
 ```
 
-(or `/plugin marketplace add engini/skills` and `/plugin install skills@engini` inside a session).
+(or `/plugin marketplace add engini/skills` and `/plugin install engini@engini` inside a session).
 
 The marketplace pins Flo to a **release tag**: you install the last tagged release, never unreleased work on `main`.
 To stay on one reviewed release even when you update, add the marketplace pinned to its tag instead:
@@ -51,7 +51,7 @@ Codex has no Flo hook (see "What Flo will never do on his own"), so also paste t
 
 ## Check the install - this must fail loudly if something is wrong
 
-**Claude Code.** Run `/plugin details skills@engini`. It must list **Skills (2)**, **Agents (1)** and **Hooks (1)**.
+**Claude Code.** Run `/plugin details engini@engini`. It must list **Skills (2)**, **Agents (1)** and **Hooks (1)**.
 `Hooks (0)` means the guard is not installed and nothing but your own settings asks you before the four never-verbs.
 
 Then prove the guard actually runs. Ask Claude to run this exact command (it is harmless either way: it makes a
@@ -118,7 +118,7 @@ the command to run in your own terminal.
 
 The plugin also carries a skill for the data in your Engini Tables: find and read records, add or change them,
 comment on a record, attach a file, read a table's columns and history, create a table, column or view. Ask in plain
-words ("in my Leads table, set Stage to Won for the records owned by Ann") or call it as `/skills:engini-tables`. It
+words ("in my Leads table, set Stage to Won for the records owned by Ann") or call it as `/engini:engini-tables`. It
 works through the native `engini tables` commands on your own login, the same way Flo does.
 
 - **It reads first** - the table, its columns and the records a change touches - and **proposes before it writes**:
@@ -246,7 +246,7 @@ and tested as open:
 **Scope.** The guard applies to **every** Claude Code session where the plugin is enabled - not only while Flo is
 working. It asks you before *your own* never-verb call (approve it - you meant it) and refuses *your own*
 `engini connections delete` or `engini login` when the agent runs it: run those in your own terminal, or turn the plugin
-off for the session with `/plugin disable skills@engini` (that removes the guard's other protections too). Everything
+off for the session with `/plugin disable engini@engini` (that removes the guard's other protections too). Everything
 else - your builds, git, other tools, other Engini apps' tools - runs normally.
 
 When the guard speaks, the message starts with `FLO-HOOK-ASK` (a prompt for you, for a **never-verb** you should approve
@@ -422,34 +422,36 @@ writable root or Flo skips them.
   the shell as much as through file reads. The guard refuses the literal reads; what actually protects you is a
   scoped, rotatable key plus the `Bash(engini:*)` allow rule - not secrecy from the model.
 
-## Moving from workflow@engini
+## Moving from skills@engini or workflow@engini
 
-Version 0.6.0 renamed the plugin from `workflow` to `skills`. The marketplace is still `engini` and the agent is still
-**Flo**; only the plugin's name changed, so the agent is now `skills:flo` and the skill is now
-`/skills:build-engini-workflow` (it still loads on its own when your request matches). An existing `workflow@engini`
-install keeps working on its last release but gets no further updates. To move:
+Version 0.11.0 renamed the plugin to `engini` (it was `workflow`, then `skills` from 0.6.0). The marketplace is still
+`engini` and the agent is still **Flo**; only the plugin's name changed, so the agent is now `engini:flo`, and the
+skills are `/engini:build-engini-workflow` and `/engini:engini-tables` (they still load on their own when your request
+matches).
 
-**Claude Code**
+**Claude Code** moves an existing install to the new name by itself: run `/plugin marketplace update engini`, then
+start a **new session**. Until that new session the plugin, its guard included, is off. If the old name still shows,
+move by hand (use `workflow@engini` on the first line if that is what you have):
 
 ```text
-/plugin uninstall workflow@engini
+/plugin uninstall skills@engini
 /plugin marketplace update engini
-/plugin install skills@engini
+/plugin install engini@engini
 ```
 
-Then start a **new session** and run the install check above for `skills@engini`. If your `settings.json` (user or
-project) still names `workflow@engini` - an `enabledPlugins` entry, or an `extraKnownMarketplaces` entry added for it -
-remove that entry: it points at a plugin the marketplace no longer serves.
+Then start a **new session** and run the install check above for `engini@engini`. If your `settings.json` (user or
+project) still names the old plugin - an `enabledPlugins` entry, or an `extraKnownMarketplaces` entry added for it -
+remove that entry.
 
-**Codex:** remove the **workflow** plugin in `/plugins`, install **skills** from the same browser, and start a new
-session.
+**Codex** does not move installs: remove the **skills** (or **workflow**) plugin in `/plugins`, install **engini** from
+the same browser, and start a new session.
 
 The safety block above does not change: it names the `engini` CLI's commands, not the plugin.
 
 ## Moving from flo@engini-flo
 
-Version 0.3.0 renamed the install: the marketplace became `engini` and the plugin `workflow`; version 0.6.0 renamed the
-plugin again, to `skills` (the agent is still **Flo**; its skill is now `/skills:build-engini-workflow`). The repo is
+Version 0.3.0 renamed the install: the marketplace became `engini` and the plugin `workflow`; the plugin is now
+`engini` (the agent is still **Flo**; its skill is now `/engini:build-engini-workflow`). The repo is
 now `engini/skills`; the old `engini/flo-plugin` and `engini/workflow-plugin` addresses redirect to it, so an existing
 `flo@engini-flo` install keeps working until you move. To move:
 
@@ -459,19 +461,19 @@ now `engini/skills`; the old `engini/flo-plugin` and `engini/workflow-plugin` ad
 /plugin uninstall flo@engini-flo
 /plugin marketplace remove engini-flo
 /plugin marketplace add engini/skills
-/plugin install skills@engini
+/plugin install engini@engini
 ```
 
 **Codex:** remove the old **flo** plugin and the `engini-flo` marketplace in `/plugins`, then add
-`engini/skills --sparse .agents/plugins` as shown under Install and install **skills**
+`engini/skills --sparse .agents/plugins` as shown under Install and install **engini**
 from the browser. Start a new session afterwards.
 
 ## Updating and uninstalling
 
-- **Update:** `/plugin marketplace update engini`, then reinstall (`/plugin install skills@engini`); in Codex,
+- **Update:** `/plugin marketplace update engini`, then reinstall (`/plugin install engini@engini`); in Codex,
   upgrade from `/plugins`. Neither tool updates Flo on its own, so a fix to the never list or the guard reaches you
   only when you update. Release notes flag every such change and give the guard script's SHA-256.
-- **Uninstall:** `/plugin uninstall skills@engini` (Claude Code) or remove it in `/plugins` (Codex). Remove the
+- **Uninstall:** `/plugin uninstall engini@engini` (Claude Code) or remove it in `/plugins` (Codex). Remove the
   safety block from your settings if you no longer want it.
 
 Trouble? See TROUBLESHOOTING.md.

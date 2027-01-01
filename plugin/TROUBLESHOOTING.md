@@ -57,30 +57,31 @@ Flo stops and tells you when one of these comes back. What **you** do:
 |---|---|---|
 | The skill is not found right after installing | Both tools load plugins at session start | Start a new session |
 | The Flo agent does not load in Codex | Codex may not install a plugin's agent definition | Use the skill directly ("build an Engini workflow ...") |
-| `/plugin install workflow@engini` fails, or `/workflow:build-engini-workflow` is not found | Version 0.6.0 renamed the plugin to `skills` | Move to `skills@engini` (see "Moving from workflow@engini" below) |
-| Both `workflow` and `skills` show up, or Claude Code warns about a missing `workflow@engini` | The old install, or a leftover `settings.json` entry for it, is still there | `/plugin uninstall workflow@engini`; remove any `workflow@engini` entry under `enabledPlugins` (and an `extraKnownMarketplaces` entry added for it) in your `settings.json`; start a new session |
-| `/plugin details skills@engini` shows `Hooks (0)` | The guard is not installed | Reinstall from `engini/skills`; check the plugin is enabled |
+| `/plugin install skills@engini` (or `workflow@engini`) fails, or `/skills:build-engini-workflow` is not found | Version 0.11.0 renamed the plugin to `engini` | Move to `engini@engini` (see "Moving from skills@engini" below) |
+| Both the old and the new plugin show up, or Claude Code warns about a missing old one | The old install, or a leftover `settings.json` entry for it, is still there | `/plugin uninstall skills@engini` (or `workflow@engini`); remove its entry under `enabledPlugins` (and an `extraKnownMarketplaces` entry added for it) in your `settings.json`; start a new session |
+| `/plugin details engini@engini` shows `Hooks (0)` | The guard is not installed | Reinstall from `engini/skills`; check the plugin is enabled |
 | The install check prints `FLO-CANARY-RAN` with no prompt | The guard did not run: no `python3`/`python` (3.8+) on your path, hooks disabled in your settings, the plugin disabled, or an older Claude Code - or your permission mode answered the prompt for you | Fix the cause; until then only your own settings (the safety block) stand in for it |
 | The install check shows a prompt that does not contain `FLO-HOOK-ASK` | The prompt came from your own settings, not from the guard: the guard did not run | Same as above |
 
-## Moving from workflow@engini
+## Moving from skills@engini or workflow@engini
 
-Version 0.6.0 renamed the plugin from `workflow` to `skills`; the marketplace (`engini`) and the agent (**Flo**, now
-`skills:flo`) keep their names, and the skill is now `/skills:build-engini-workflow`.
+Version 0.11.0 renamed the plugin to `engini`; the marketplace (`engini`) and the agent (**Flo**, now `engini:flo`)
+keep their names, and the skill is now `/engini:build-engini-workflow`.
 
-**Claude Code**
+**Claude Code** (use `workflow@engini` on the first line if that is what you have)
 
 ```text
-/plugin uninstall workflow@engini
+/plugin uninstall skills@engini
 /plugin marketplace update engini
-/plugin install skills@engini
+/plugin install engini@engini
 ```
 
-Then start a new session and check `/plugin details skills@engini` lists **Skills (2)**, **Agents (1)** and
-**Hooks (1)**. Remove any stale `workflow@engini` entry from your `settings.json` (user or project): under
+Then start a new session and check `/plugin details engini@engini` lists **Skills (2)**, **Agents (1)** and
+**Hooks (1)**. Remove any stale entry for the old name from your `settings.json` (user or project): under
 `enabledPlugins`, and an `extraKnownMarketplaces` entry added for it.
 
-**Codex:** remove **workflow** in `/plugins`, install **skills** from the same browser, and start a new session.
+**Codex:** remove **skills** (or **workflow**) in `/plugins`, install **engini** from the same browser, and start a new
+session.
 
 ## "A command was blocked" or "Claude Code is asking me about a command" (Claude Code)
 
@@ -103,7 +104,7 @@ Removing it is a deliberate downgrade: only your own settings would be left. Whi
 | **settings from the shell** | A shell command changes a `.claude` settings file, or reads it with more than `cat`/`grep`/`jq`/`git add/diff/log` and plain arguments | Let the agent use the Edit or Write tool, or make the change yourself |
 | **unreadable hook input** | The guard could not read what Claude Code sent it, so it refused (it fails closed) | Update Claude Code; if it persists, report it |
 
-To work without the guard for a session: `/plugin disable skills@engini` (this removes all of its protections).
+To work without the guard for a session: `/plugin disable engini@engini` (this removes all of its protections).
 
 ## "Nothing is ever blocked in Codex"
 

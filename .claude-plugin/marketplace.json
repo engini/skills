@@ -7,9 +7,13 @@
   "metadata": {
     "description": "Engini's Flo plugin: build Engini workflows from a plain-language request."
   },
+  "renames": {
+    "workflow": "engini",
+    "skills": "engini"
+  },
   "plugins": [
     {
-      "name": "skills",
+      "name": "engini",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/engini/skills.git",
