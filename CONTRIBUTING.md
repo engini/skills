@@ -39,7 +39,7 @@ work on `main` reaches nobody until a release moves the pin.
 - **The `engini tables` commands follow the same pattern** (`tables_known`, `tables_ask`, `tables_writes` in
   `tools/rules.json`): the hook asks about any tables command path that is not known (the deletes and access changes
   are left out on purpose, so a delete a later CLI adds is asked about too), the settings and Codex ask before every
-  tables delete and access change but never before a write (the skill proposes writes; a prompt on each was too
+  tables delete and access change but never before a write (the skill proposes bulk writes; a prompt on each was too
   noisy), and `rules-check.py` requires `references/commands.md` to name every known path. A new `engini tables` verb is a rules.json change plus a commands.md row.
 - **What the hook refuses or asks about is defined once, in `tools/rules.json`.** The four `never_verbs` and their
   CLI forms (`cli_never_commands`) **ask** the user (the hook's `ask` decision, the settings `ask` list, Codex

@@ -1,7 +1,7 @@
 {
   "name": "engini",
-  "version": "0.11.0",
-  "description": "Flo builds and edits Engini workflows in your own Engini account from a plain-language request, and the engini-tables skill reads and changes your Engini Tables data, both through the engini CLI. Both propose before they write; workflows are always created turned off, and table deletes happen only when you ask.",
+  "version": "0.11.1",
+  "description": "Flo builds and edits Engini workflows in your own Engini account from a plain-language request, and the engini-tables skill reads and changes your Engini Tables data, both through the engini CLI. Flo proposes before it writes, the tables skill runs a single change you asked for and proposes bulk ones; workflows are always created turned off, and table deletes happen only when you ask.",
   "author": {
     "name": "Engini",
     "url": "https://engini.ai"

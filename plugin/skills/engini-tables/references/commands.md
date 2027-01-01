@@ -1,8 +1,8 @@
 # `engini tables` commands
 
 Every command the engini-tables skill uses, as released in `@engini/cli` 0.41.0. `engini tables <command> --help` and
-`--schema` win over this page. Kind: **read** runs freely; **write** runs only after the user approves a proposal
-(SKILL.md rule 2); **ask** runs only when the user asks for exactly that action (rule 3) and the guard asks them to
+`--schema` win over this page. Kind: **read** runs freely; **write** runs directly when it is a single one the user asked for,
+and after an approved proposal otherwise (SKILL.md rule 2); **ask** runs only when the user asks for exactly that action (rule 3) and the guard asks them to
 confirm it. Every write takes `--dry-run`, which prints what would be sent and sends nothing.
 
 Placeholders: `<table_id>` and `<view_id>` are UUIDs from `tables list` / `views list`; `5` stands for a record id
