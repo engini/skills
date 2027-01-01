@@ -141,6 +141,19 @@ engini_workflows_rerun_execution
 - [ ] Workflow name (new workflow only): use the user's if they gave one. Otherwise draft a short one from the
       trigger and the main action (e.g. `New Monday lead -> email sales`, max 64 chars) - the proposal marks it
       *suggested* and asks the user to keep or change it (§4).
+- [ ] One value, several outcomes: when three or more outcomes depend on one value being equal to something, use one
+      `switch`: a case per value (one value each, never a list), the rest in `default` (it counts as one outcome, even
+      when empty; `plan-format.md` §3). Never nest `if`s for this. Use `if` for
+      two outcomes, ranges, "contains" or conditions on different values. A saved workflow keeps its `if`s unless the
+      user asks to change them.
+- [ ] Variable and step names: an `init_variable` step's `inputs.NAME` says what the variable holds (`orderTotal`, not
+      `total`, `ctx`, `counter`, `flag` or `state`), and the step gets a display name in `title` (`Start order total`).
+      Use the user's names if they gave them; otherwise the proposal marks them *suggested* (§4). Offer no other rename
+      unasked. When the user asks, any step (the trigger and `opaque` steps included) is renamed with `title`
+      (`plan-format.md` §1); so are a `switch` case (`cases[].title`) and an AI agent's model and memory
+      (`model.title`, `memory.title`), and an agent's tool by its `name`. The steps inside an `opaque` step are renamed
+      through its `inner` list, a `switch`'s cases and an AI agent's model, memory and tools included; a tool's name is
+      what the agent calls it by (`plan-format.md` §4).
 - [ ] `engini workflows search '<text>' --kind trigger|action|block [--app <slug>]` per step. Pick the slug; never
       invent one. The catalog can hold duplicate, draft or test copies of an app, each with its own connections:
       prefer the plain app slug (`gmail`, `outlook`, ...), confirm it has connections via `engini workflows
@@ -187,6 +200,8 @@ Show the proposal table from `agent-rules.md`, then wait - no write before appro
 - A table: `key | app | action | connection | inputs that matter` (references and field names; no secrets).
 - **Picks:** one line per list field - `<key>.<field> = <option label> (id)`, or `<key>.<field> = not readable:
   <reason> - pick in designer`. A list field missing from this list is a bug in the proposal.
+- **Names:** one line per new `init_variable` step - `<key>: variable <NAME>, step name <title>`, each one the user
+  did not give marked `(suggested)`.
 - **Warnings:** missing connections, `NEEDS_CUSTOMER_INPUT` / `UNVERIFIED_INPUT` fields, dependent dropdowns left
   empty, anything the user must finish in the designer.
 - **Fingerprint:** the first 8 hex characters of a SHA-256 over two lines - the header line, then the plan JSON
@@ -203,17 +218,19 @@ Show the proposal table from `agent-rules.md`, then wait - no write before appro
   (`sha256sum` where `shasum` is missing.) It binds the approval to this target, account, folder, workflow and the
   whole plan - change any input and it changes. It is not a security control.
 - Last line: "Approve to create <name> in <account> / <workspace> / <environment>? Reply with the fingerprint
-  <xxxxxxxx>, or give the workflow a different name." Never skip the name part for a new workflow, even when the
-  name is the user's own.
-- **A different name** -> set the plan's `name`, recompute the fingerprint and show the new `Name:` line and
-  fingerprint, then wait again. The name is in the header line and the plan, so the old fingerprint no longer holds.
+  <xxxxxxxx>, or give the workflow a different name." With a **Names** list, the line ends "...or give the workflow,
+  or anything listed under Names, a different name." Never skip the name part for a new workflow, even when the name
+  is the user's own.
+- **A different name** -> set it in the plan (`name`; a variable's `inputs.NAME`; a step's `title`), re-compile after
+  a variable or step change, recompute the fingerprint and show the changed lines and fingerprint, then wait again. The
+  names are in the plan (the workflow's also in the header line), so the old fingerprint no longer holds.
 
 ## 5. Act (after approval only)
 
 - [ ] The approval must be the user's own message and quote the fingerprint. Recompute the fingerprint from what you
       are about to send; different -> do not write, propose again.
 - [ ] If the proposal came from the `flo` agent: write the plan JSON from its report as-is, to the target in its
-      report - never re-design or re-compile it from scratch (only the `name` may change, per §4).
+      report - never re-design or re-compile it from scratch (only the names may change, per §4).
       Recompute the fingerprint from that header line and that plan first; different -> do not write, propose again.
 - [ ] Run `engini whoami --json` again: account, workspace and environment must be the proposal's - different (the
       login changed) -> do not write, tell the user. Print the target scope (rule 5).
@@ -229,7 +246,13 @@ Show the proposal table from `agent-rules.md`, then wait - no write before appro
 
 - [ ] Resolve the workflow by name (§1), then `engini workflows plan <id>` -> plan with `s{N}` keys + `revisionId`.
       Keep `s{N}` and `opaque` steps exactly; new steps get readable keys; resend every input you want kept (omitted
-      inputs are cleared).
+      inputs are cleared). An omitted `title` keeps the saved step name (a step whose tool changes gets the new tool's
+      default). When you change a step's tool or a model's provider, drop the `title` you read back, unless the name
+      still fits or the user asked to keep it. When you add, remove or reorder `switch` cases, give each case its
+      `title`: a name stays with its position. A case read back without a `title` has the default name `Case`: when its
+      position changes, send it with that as its `title`. Rename an existing step or variable only when the user asks; a
+      step rename, `opaque` included, is its `title` alone. A step inside an `opaque` step is renamed by the `title` of
+      its `inner` entry, the one change to make there.
 - [ ] `engini workflows compile --file - --base-workflow-id <id> <<'EOF'`; repair; show the user the diff (steps
       added, changed, removed) with the fingerprint, and STOP for approval.
 - [ ] `engini workflows update <id> --file - --expected-revision-id <revisionId> <<'EOF'` with the approved plan.

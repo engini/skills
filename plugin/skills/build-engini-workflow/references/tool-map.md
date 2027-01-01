@@ -135,10 +135,11 @@ Shape checks (nothing compiles until these are fixed):
 |---|---|
 | `UNKNOWN_STEP_TYPE` | `type` must be one of the 12 in `plan-format.md` §0 |
 | `INVALID_KEY` / `DUPLICATE_KEY` | Letter first, `[A-Za-z0-9_]`, ≤40, unique plan-wide |
+| `INVALID_TITLE` | A `title` (a step's, a case's, a model's or a memory's) is blank or over 128 characters - shorten it, or leave it out to keep the name |
 | `MISSING_TRIGGER` / `NULL_STEP` | Add the trigger; remove null entries |
 | `MISSING_CONDITION` / `UNKNOWN_OPERATOR` | `if` needs `condition.left` + `op` from `eq ne gt gte lt lte contains empty notempty` |
 | `MISSING_ITEMS` | `foreach` needs `items` |
-| `MISPLACED_BRANCH` | `then`/`else` only on `if`; `do` only on `foreach`/`do_while`/`scope`; `cases`/`default` only on `switch`; none of them, and no `onFailure`, on the trigger or an opaque step (to add a failure path to an opaque step, name its tool as an `action`) |
+| `MISPLACED_BRANCH` | `then`/`else` only on `if`; `do` only on `foreach`/`do_while`/`scope`; `cases`/`default` only on `switch`; none of them, and no `onFailure`, on the trigger or an opaque step (to add a failure path to an opaque step, name its tool as an `action`); `inner` only on an opaque step |
 | `FAILURE_PATH_EMPTY` | `onFailure: []` - give it at least one step, or leave the member out |
 | `SWITCH_VALUE_MISSING` | A `switch` needs the value it compares in `inputs.data` (usually a `{{ref}}`) |
 | `SWITCH_CASES_MISSING` / `SWITCH_TOO_MANY_CASES` | 1-50 cases `[{value, steps}]`; for a yes/no choice use an `if`; for more, group values in an `if` or split the switch |
@@ -155,7 +156,7 @@ Compiler checks:
 | `SLUG_NOT_FOUND` | error | Search the catalog; a block "not available" means the environment lacks it |
 | `INVALID_TRIGGER` | error | Trigger is action-shaped (`tool`, no `type`) or `opaque` ref 1 |
 | `KEY_COLLISION` | error | `s{N}` keys only for existing steps (opaque key must be `s{ref}`); trigger is step 1 |
-| `OPAQUE_REF_NOT_FOUND` | error | `ref` must be an existing non-branch step; keep decompiled opaque steps as returned |
+| `OPAQUE_REF_NOT_FOUND` | error | `ref` must be an existing non-branch step; keep decompiled opaque steps as returned. On `inner`: a `ref` not inside that step, or listed twice |
 | `STEP_KIND_CHANGED` | error | Container <-> plain in place: new key instead |
 | `CONTAINER_INCOMPLETE` | error | Container lacks a branch it should have: replace with a new key, or leave it for the designer |
 | `NAME_REQUIRED` / `NAME_TOO_LONG` | error | Non-blank name ≤ 64 chars |
@@ -206,7 +207,7 @@ Compiler checks:
 | `AUTO_CONNECTION_UNPUBLISHED_APP` | warning | `auto` picked a connection on an unpublished app - give the published app's connection id |
 | `INVALID_AI_MEMORY` | error | `memory` needs `sessionId`; `windowLength` 0-100 |
 | `INVALID_AI_AGENT` | error | Literal `MaxIterations` outside 1-50 |
-| `INVALID_AI_TOOL` | error | Tool `name` not `[a-z0-9_]` 1-128 / duplicate in the AI agent, no `tool`, or a description too long / multi-line / holding `{{` `##` `@@` or markup |
+| `INVALID_AI_TOOL` | error | Tool `name` not `[a-z0-9_]` 1-128 / duplicate in the AI agent, no `tool`, or a description too long / multi-line / holding `{{` `##` `@@` or markup. On `inner`: a tool's new `title` outside that name rule, or already used on the agent |
 | `AI_TOOL_INPUT_CONFLICT` | error | Same field in a tool's `inputs` and `aiInputs`: pick one |
 | `TOO_MANY_AI_TOOLS` | error | More than 50 tools on one agent |
 | `AI_TOOL_NOT_ALLOWED` | error | Tool is not a plain connector action (block, container, AI Agents app action, authenticated HTTP), or an `aiInputs` field is a URL/host/credential: set it in `inputs` or on the connection |

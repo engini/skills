@@ -137,6 +137,9 @@ Name: <workflow name> [(suggested)]      Folder: <name> (<id>) or none
 Picks (every list field in the plan):
 - <key>.<field> = <option label> (<id>)   |   <key>.<field> = not readable: <reason> - pick in designer
 
+Names (only when the plan has a new Initialize Variable step):
+- <key>: variable <NAME> [(suggested)], step name <title> [(suggested)]
+
 Warnings:
 - MISSING_CONNECTION on <key> - connect it in the designer before turning the workflow on
 - <field> on <key> left for you (dependent dropdown / NEEDS_CUSTOMER_INPUT)
@@ -145,11 +148,11 @@ Warnings:
 
 Fingerprint: <8 hex>
 Approve to create <name> in <account> / <workspace> / <environment>? Reply with the fingerprint, or give the
-workflow a different name.
+workflow [, or anything listed under Names,] a different name.
 ```
 
 For an edit, show the diff (steps added / changed / removed, inputs changed) instead of the full table, with the
-workflow's name and id in the fingerprint header line.
+workflow's name and id in the fingerprint header line. A new Initialize Variable step still gets its Names line.
 
 The fingerprint is computed as in `SKILL.md` §4 (header line + the exact plan JSON). As a delegated agent, add under
 the proposal: `Target: <account> / <workspace> / <environment>`, `Fingerprint line: <header line>` and the plan JSON
