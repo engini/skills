@@ -184,7 +184,7 @@ Four layers stand between them and your account. Only the last one is a boundary
    **A project's own `.claude` folder.** Read-only commands pass (`ls .claude`, `git add .claude`,
    `grep -rn x .claude`, a `cd` into a folder inside it then `ls`) when every command in the chain only reads and every argument
    is a plain word. A project's `settings.json` or `settings.local.json` in `.claude` may only be **read** from the
-   shell (`cat`, `grep`, `jq`, `git add|diff|log`, plain arguments, no redirects). A change goes through the Edit
+   shell (`cat`, `grep`, `jq`, `git add|diff|log`, plain or quoted arguments, no redirects). A change goes through the Edit
    or Write tool, and the guard **asks you first**; the prompt shows the change. The guard reads the file as it
    will be after the change: adding, changing or removing `disableAllHooks`, `enabledPlugins`,
    `extraKnownMarketplaces`, or an environment variable that changes how hooks start (`PATH`, `PYTHON*`, `HOME`,

@@ -100,10 +100,10 @@ engini tables access public
 - Pass a body inline in single quotes: `--body '{"Text1":"Acme"}'`. For a record body too long for one line, write
   it to a file and pass `--body @<path>`, then delete the file. Do not use a `--body -` heredoc: the guard reads a
   heredoc body as commands and may ask about it.
-- The guard reads quoted values as commands too. A value that names an `engini tables` delete (a comment quoting
-  one, say) is asked about; a value that names a key command (`engini login`, `engini connect`, `connections
-  create`) is **refused**. For a record, move such text into a `--body @<path>` file; a comment (`--text`, `--html`)
-  has no file form, so reword it or tell the user why it was refused.
+- The guard reads quoted values as commands too. A record value that names an `engini tables` delete is asked about;
+  a comment's own `--text` / `--html` is not, when the command is that one comment and nothing else. A value that names
+  a key command (`engini login`, `engini connect`, `connections create`) is **refused**. For a record, move such text
+  into a `--body @<path>` file; a comment has no file form, so reword it or tell the user why it was refused.
 - Output keys are the API's camelCase (`recordId`, `fileId`, `accountUserId`, `downloadUrl`); column keys and
   display names are never renamed. Records are keyed by column key, or by display name with `--column-names`.
 - `records query` returns an array with no total count: page with `skip` and `top` and stop when a page returns

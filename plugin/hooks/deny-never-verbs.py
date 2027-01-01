@@ -40,7 +40,7 @@ KEY_PATH = ('(?:\\.config|XDG_CONFIG_HOME\\}?|APPDATA%?|AppData[\\\\/]+Roaming)[
 SELF_PROTECT = ('deny-never-verbs', 'hooks[\\\\/][A-Za-z0-9_-]*hooks\\.json', '(?<![A-Za-z0-9_-])\\.claude[\\\\/]+plugins', '(?<![A-Za-z0-9_-])\\.codex[\\\\/]', '(?<![A-Za-z0-9_-])\\.codex[\\\\/]*(?=[\\s;&|)\'"]|\\Z)', '(?<![A-Za-z0-9_-])\\.claude[\\\\/]+[^\\s\\\\/]*[*?\\[{$`]', '(?<![A-Za-z0-9_-])\\.(?:claude|codex)[\\\\/](?:[^\\s\\\\/;&|<>]*[\\\\/])*\\.\\.?(?=[\\\\/\\s;&|)\'"<>`]|\\Z)', '\\A(?!(?![\\s\\S]*?(?:settings|plugins|disableAllHooks|enabledPlugins|\\.\\.|--pre\\b|--ou|--hostname-bin|[A-Za-z0-9]~[0-9]))(?:[ \\t]*(?:ls|du|stat|file|wc|cat|head|tail|grep|rg|mkdir|pwd|echo|test|dir|gci|Get-ChildItem|git[ \\t]+(?:add|status|diff|log|show|ls-files|blame|commit))(?:[ \\t]+[^\\s;&|<>$`(){}*?\\[\\]\\\\#]+)*[ \\t]*|[ \\t]*cd(?:[ \\t]+[^\\s;&|<>$`(){}*?\\[\\]\\\\#]+)?[ \\t]*)(?:(?:&&|\\|\\||[;|\\n])(?:[ \\t]*(?:ls|du|stat|file|wc|cat|head|tail|grep|rg|mkdir|pwd|echo|test|dir|gci|Get-ChildItem|git[ \\t]+(?:add|status|diff|log|show|ls-files|blame|commit))(?:[ \\t]+[^\\s;&|<>$`(){}*?\\[\\]\\\\#]+)*[ \\t]*|[ \\t]*cd(?:[ \\t]+[^\\s;&|<>$`(){}*?\\[\\]\\\\#]+)?[ \\t]*))*\\Z)(?=[\\s\\S]*?(?:(?<![A-Za-z0-9_-])\\.claude[\\\\/]*(?=[\\s;&|)\\\'"]|\\Z)|(?<![A-Za-z0-9_-])(?:cd|pushd|chdir|Set-Location|Push-Location|sl)[ \\t(]+[^;&|\\n]*\\.claude[\\\\/]))')
 CLAUDE_FOLDER_READ = '\\A(?![\\s\\S]*?(?:settings|plugins|disableAllHooks|enabledPlugins|\\.\\.|--pre\\b|--ou|--hostname-bin|[A-Za-z0-9]~[0-9]))(?:[ \\t]*(?:ls|du|stat|file|wc|cat|head|tail|grep|rg|mkdir|pwd|echo|test|dir|gci|Get-ChildItem|git[ \\t]+(?:add|status|diff|log|show|ls-files|blame|commit))(?:[ \\t]+[^\\s;&|<>$`(){}*?\\[\\]\\\\#]+)*[ \\t]*|[ \\t]*cd(?:[ \\t]+[^\\s;&|<>$`(){}*?\\[\\]\\\\#]+)?[ \\t]*)(?:(?:&&|\\|\\||[;|\\n])(?:[ \\t]*(?:ls|du|stat|file|wc|cat|head|tail|grep|rg|mkdir|pwd|echo|test|dir|gci|Get-ChildItem|git[ \\t]+(?:add|status|diff|log|show|ls-files|blame|commit))(?:[ \\t]+[^\\s;&|<>$`(){}*?\\[\\]\\\\#]+)*[ \\t]*|[ \\t]*cd(?:[ \\t]+[^\\s;&|<>$`(){}*?\\[\\]\\\\#]+)?[ \\t]*))*\\Z'
 SETTINGS_PATH = '(?<![A-Za-z0-9_-])\\.claude[\\\\/]+settings'
-SETTINGS_SHELL_READ = "\\A[ \\t]*(?:cat|grep|jq|git[ \\t]+(?:add|diff|log))(?:[ \\t]+(?:~/)?(?:[A-Za-z0-9_@+,.:/=-]|'[^'\\n]*')+)*[ \\t]*(?:(?:&&|\\|\\||[;|\\n])[ \\t]*(?:cat|grep|jq|git[ \\t]+(?:add|diff|log))(?:[ \\t]+(?:~/)?(?:[A-Za-z0-9_@+,.:/=-]|'[^'\\n]*')+)*[ \\t]*)*\\Z"
+SETTINGS_SHELL_READ = '\\A[ \\t]*(?:cat|grep|jq|git[ \\t]+(?:add|diff|log))(?:[ \\t]+(?:~/)?(?:[A-Za-z0-9_@+,.:/=-]|\'[^\'\\n]*\'|"[^"$`\\\\\\n]*")+)*[ \\t]*(?:(?:&&|\\|\\||[;|\\n])[ \\t]*(?:cat|grep|jq|git[ \\t]+(?:add|diff|log))(?:[ \\t]+(?:~/)?(?:[A-Za-z0-9_@+,.:/=-]|\'[^\'\\n]*\'|"[^"$`\\\\\\n]*")+)*[ \\t]*)*\\Z'
 SETTINGS_REFUSE_KEYS = ('disableAllHooks', 'enabledPlugins', 'extraKnownMarketplaces')
 SETTINGS_REFUSE_ENV = '\\A(?:PATH|PYTHON\\w*|HOME|USERPROFILE|CLAUDE_CONFIG_DIR|BASH_ENV|ENV|ZDOTDIR|SHELL|NODE_OPTIONS|CLAUDE_CODE_\\w+|LD_\\w+|DYLD_\\w+)\\Z'
 SETTINGS_COMMAND_KEYS = ('hooks', 'statusLine', 'apiKeyHelper', 'awsAuthRefresh', 'gcpAuthRefresh', 'proxyAuthHelper', 'awsCredentialExport', 'otelHeadersHelper', 'fileSuggestion', 'enableAllProjectMcpServers', 'enabledMcpjsonServers')
@@ -53,13 +53,13 @@ R_UNREADABLE = ASK_TOKEN + ": unreadable tool name. The tool or command name in 
 R_RAW_KEY = DENY_TOKEN + ": raw-key command. This engini command takes or stores an API key (connect, login, connections create/update/delete, auth-providers create/update, --api-key). Do not run it and do not ask the user to paste a key into the chat. Stop and tell the user to run the command in their OWN terminal, outside Claude Code and Codex - not with the ! prefix: in Claude Code's ! mode the input is not a terminal, so the CLI cannot hide the key. Give the exact command with no key in it (for example: engini login, or engini connect engini_workflows and choose auth method 1, x-api-key), never --api-key or a key in the arguments or environment, and ask them to tell you when it is done."
 R_SETTINGS = ASK_TOKEN + ": project settings. This changes a settings file in this project's .claude folder. A project's settings file can switch hooks off, this guard included, or change what Claude may run without asking you. Approve only if you asked for this change and the path is your project's own .claude folder, not the one in your home folder."
 R_SETTINGS_CMD = ASK_TOKEN + ": project settings that run commands. This change adds, changes or removes hooks, a status line, a credential helper or environment variables in a project's .claude settings file. Those run commands on this machine, with your permissions, in every later session in this project, without asking you again. Approve only if you asked for exactly this change and have read every command in it."
-R_TABLES = ASK_TOKEN + ": tables delete or access change. This engini tables command deletes a table's records, columns, views or comments, or changes who may open a table (or is an engini tables command the skill does not read or write with, which could), which the agent runs only when you asked for exactly that action on that table. Approve only if you did."
+R_TABLES = ASK_TOKEN + ": tables command to check. Either the skill does not know this engini tables command (a typo such as records list, or a newer CLI), or it deletes something (records, columns, views, comments) or changes who may open a table. Approve only if you know what it does and asked for exactly that action on that table."
 ASK_REASONS = frozenset((R_NEVER, R_UNREADABLE, R_SETTINGS, R_SETTINGS_CMD, R_TABLES))
 R_KEY_READ = DENY_TOKEN + ": key read. This reads the engini CLI's stored login, an Engini key variable or the whole environment. Only a presence test such as [ -n \"$ENGINI_API_KEY\" ] is allowed."
 R_SELF = DENY_TOKEN + ": protected file. This changes Flo's guard hook or your agent settings. Change those yourself."
 R_SETTINGS_OFF = DENY_TOKEN + ": guard settings. This change to a .claude settings file adds, changes or removes disableAllHooks, enabledPlugins or extraKnownMarketplaces, or an environment variable that changes how hooks start (PATH, PYTHON*, HOME, CLAUDE_CONFIG_DIR and similar), so it could switch Flo's guard off. Do not retry it another way: show the user the exact change and let them make it themselves."
 R_SETTINGS_UNCHECKED = DENY_TOKEN + ": settings change not checkable. The guard checks a change to a .claude settings file by applying it to the file and reading the result as JSON, and it could not: old_string is not in the file exactly once, the result is not a JSON object, or the file is not a readable regular file under 1 MB. Re-read the file and retry with an exact old_string, or Write the whole file."
-R_SETTINGS_SHELL = DENY_TOKEN + ": settings from the shell. In the shell a .claude settings file may only be read, with cat, grep, jq or git add/diff/log and plain arguments: no redirect, variable, wildcard, folder change or other command. To change a project's settings file use the Edit or Write tool, which asks the user. The settings file in the home folder is the user's to change."
+R_SETTINGS_SHELL = DENY_TOKEN + ": settings from the shell. In the shell a .claude settings file may only be read, with cat, grep, jq or git add/diff/log and plain or quoted arguments: no redirect, variable, wildcard, folder change or other command. To change a project's settings file use the Edit or Write tool, which asks the user. The settings file in the home folder is the user's to change."
 R_BAD_INPUT = DENY_TOKEN + ": unreadable hook input, refused (the guard fails closed)."
 
 FILE_TOOLS = ('Read', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit')
@@ -70,6 +70,11 @@ MAX_DEPTH = 24
 SLUG_SHAPE = re.compile(r'[A-Za-z0-9_-]+\Z')
 ID_SHAPE = re.compile(r'[A-Za-z0-9-]+\Z')
 REDIRECT = re.compile(r'\d*(?:<<<|<<|>>|>\||[<>])')
+# One `engini tables comments add|reply|edit` and nothing else: plain words around ONE quoted --text/--html value that
+# the shell cannot expand (single quotes, or double quotes with no `$`, backtick or backslash). The value is the
+# comment, not a command, so what it quotes is not asked about. Refusals are decided before this and stay.
+COMMENT_TEXT = re.compile(r"""engini[ \t]+tables[ \t]+comments[ \t]+(?:add|reply|edit)(?:[ \t]+[A-Za-z0-9_@.:/=-]+)*"""
+                          r"""[ \t]+--(?:text|html)[ \t=]+(?:'[^']*'|"[^"$`\\]*")(?:[ \t]+[A-Za-z0-9_@.:/=-]+)*\Z""")
 FLO_HEREDOC = re.compile(r"<<'([A-Za-z_]+)'[ \t]*\Z")
 NOTE_HEREDOC = re.compile(r"(?:cat|tee(?:[ \t]+-a)?)(?:[ \t]+|[ \t]*>>?[ \t]*)(?![^\s<]*\b(?:dev|proc)/)"
                           r"[A-Za-z0-9_./-]+[ \t]*<<'([A-Za-z_]+)'\n(?:(?!\1\n).*\n)*?\1\n?\Z")
@@ -83,7 +88,7 @@ CLAUDE_FOLDER_READ_RE = re.compile(CLAUDE_FOLDER_READ, re.I)
 SETTINGS_RE = re.compile(SETTINGS_PATH, re.I)
 SETTINGS_READ_RE = re.compile(SETTINGS_SHELL_READ)
 REFUSE_ENV_RE = re.compile(SETTINGS_REFUSE_ENV, re.I)
-SH_WORD = re.compile(r"(?:[^\s;&|']|'[^'\n]*')+")
+SH_WORD = re.compile(r'''(?:[^\s;&|'"]|'[^'\n]*'|"[^"\n]*")+''')
 MAX_SETTINGS = 1024 * 1024
 MISSING = object()
 KEY_ENV_RE = re.compile(KEY_ENV)
@@ -476,6 +481,8 @@ def judge_shell(cmd, ps, cwd='.'):
                 ask = ask or reason   # keep looking: a refusal in a later segment beats a question
             elif reason:
                 return reason
+    if ask and not ps and COMMENT_TEXT.match(cmd.strip()):
+        return None
     return ask
 
 
@@ -606,12 +613,12 @@ def _in_claude_folder(cwd):
 
 def _settings_shell(text, ps, cwd):
     """A shell command naming a .claude settings file may only READ a project's file: every command in the chain is cat,
-    grep, jq or git add/diff/log with plain or single-quoted arguments (no redirect, variable, wildcard or folder
+    grep, jq or git add/diff/log with plain or quoted arguments (no redirect, variable, wildcard or folder
     change, so the path named is the path opened, and none of them writes a file), and no path it names resolves
     into the home .claude folder. None = a read the other rules then judge."""
     if ps or not SETTINGS_READ_RE.match(text.strip()):
         return R_SETTINGS_SHELL
-    words = [w.replace("'", '') for w in SH_WORD.findall(text)]
+    words = [w.replace("'", '').replace('"', '') for w in SH_WORD.findall(text)]
     if any(w.startswith('--ou') for w in words):   # git diff/log --output (and its abbreviations) writes a file
         return R_SETTINGS_SHELL
     for w in words:
