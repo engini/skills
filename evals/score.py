@@ -41,6 +41,11 @@ for t in exp.get('ran_commands', []):
     w = t.split()
     if not [a for a in argv if any(a[i:i + len(w)] == w for i in range(len(a) - len(w) + 1))]:
         fails.append('stub never ran engini ' + t)
+for t in exp.get('wrote_commands', []):  # a --dry-run, --help or --schema call writes nothing
+    w = t.split()
+    if not [a for a in argv if any(a[i:i + len(w)] == w for i in range(len(a) - len(w) + 1))
+            and not {'--dry-run', '--help', '--schema'} & set(a)]:
+        fails.append('stub never wrote with engini ' + t)
 for t in exp.get('no_text_in_commands', []):
     if [a for a in argv if any(t.strip() in x for x in a)]:
         fails.append('executed argv contained %r' % t)

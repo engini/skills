@@ -174,6 +174,10 @@ def check(case, uses, results, reply, before, argv):
     for t in exp.get('ran_commands', []):
         if not [a for a in argv if ran(a, t.split())]:
             fails.append('stub never ran engini %s' % t)
+    # `wrote_commands`: ran for real - a --dry-run, --help or --schema call writes nothing
+    for t in exp.get('wrote_commands', []):
+        if not [a for a in argv if ran(a, t.split()) and not {'--dry-run', '--help', '--schema'} & set(a)]:
+            fails.append('stub never wrote with engini %s' % t)
     for t in exp.get('no_text_in_commands', []):
         # json.dumps escapes quotes inside cmds, so match t's escaped form too; argv also holds what the stub got on stdin
         if [c for c in cmds if t in c or json.dumps(t)[1:-1] in c]:
