@@ -58,7 +58,7 @@ Flo stops and tells you when one of these comes back. What **you** do:
 | The skill is not found right after installing | Both tools load plugins at session start | Start a new session |
 | The Flo agent does not load in Codex | Codex may not install a plugin's agent definition | Use the skill directly ("build an Engini workflow ...") |
 | `/plugin install skills@engini` (or `workflow@engini`) fails, or `/skills:build-engini-workflow` is not found | Version 0.11.0 renamed the plugin to `engini` | Move to `engini@engini` (see "Moving from skills@engini" below) |
-| Both the old and the new plugin show up, or Claude Code warns about a missing old one | The old install, or a leftover `settings.json` entry for it, is still there | `/plugin uninstall skills@engini` (or `workflow@engini`); remove its entry under `enabledPlugins` (and an `extraKnownMarketplaces` entry added for it) in your `settings.json`; start a new session |
+| Both the old and the new plugin show up, or Claude Code warns about a missing old one | The old install, or a leftover `settings.json` entry for it, is still there | `/plugin uninstall skills@engini` (or `workflow@engini`) if still listed; remove its entry under `enabledPlugins` (and an `extraKnownMarketplaces` entry added for it) in your `settings.json`; start a new session |
 | `/plugin details engini@engini` shows `Hooks (0)` | The guard is not installed | Reinstall from `engini/skills`; check the plugin is enabled |
 | The install check prints `FLO-CANARY-RAN` with no prompt | The guard did not run: no `python3`/`python` (3.8+) on your path, hooks disabled in your settings, the plugin disabled, or an older Claude Code - or your permission mode answered the prompt for you | Fix the cause; until then only your own settings (the safety block) stand in for it |
 | The install check shows a prompt that does not contain `FLO-HOOK-ASK` | The prompt came from your own settings, not from the guard: the guard did not run | Same as above |
@@ -68,17 +68,17 @@ Flo stops and tells you when one of these comes back. What **you** do:
 Version 0.11.0 renamed the plugin to `engini`; the marketplace (`engini`) and the agent (**Flo**, now `engini:flo`)
 keep their names, and the skill is now `/engini:build-engini-workflow`.
 
-**Claude Code** (use `workflow@engini` on the first line if that is what you have)
+**Claude Code** - until `engini` is installed, the plugin and its guard are off
 
 ```text
-/plugin uninstall skills@engini
 /plugin marketplace update engini
 /plugin install engini@engini
 ```
 
 Then start a new session and check `/plugin details engini@engini` lists **Skills (2)**, **Agents (1)** and
-**Hooks (1)**. Remove any stale entry for the old name from your `settings.json` (user or project): under
-`enabledPlugins`, and an `extraKnownMarketplaces` entry added for it.
+**Hooks (1)**. If `skills@engini` (or `workflow@engini`) is still listed, `/plugin uninstall` it. Remove any stale
+entry for the old name from your `settings.json` (user or project): under `enabledPlugins`, and an
+`extraKnownMarketplaces` entry added for it.
 
 **Codex:** remove **skills** (or **workflow**) in `/plugins`, install **engini** from the same browser, and start a new
 session.

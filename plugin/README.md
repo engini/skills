@@ -46,7 +46,7 @@ codex plugin marketplace add engini/skills --sparse .agents/plugins
 The Codex marketplace pins Flo to the same release tag. To stay on one release, add it pinned:
 `codex plugin marketplace add engini/skills --ref vX.Y.Z --sparse .agents/plugins`.
 
-Then install **skills** from the `/plugins` browser and start a **new session** - the skill is not found until you do.
+Then install **engini** from the `/plugins` browser and start a **new session** - the skill is not found until you do.
 Codex has no Flo hook (see "What Flo will never do on his own"), so also paste the Codex rules from the safety block below.
 
 ## Check the install - this must fail loudly if something is wrong
@@ -429,19 +429,17 @@ Version 0.11.0 renamed the plugin to `engini` (it was `workflow`, then `skills` 
 skills are `/engini:build-engini-workflow` and `/engini:engini-tables` (they still load on their own when your request
 matches).
 
-**Claude Code** moves an existing install to the new name by itself: run `/plugin marketplace update engini`, then
-start a **new session**. Until that new session the plugin, its guard included, is off. If the old name still shows,
-move by hand (use `workflow@engini` on the first line if that is what you have):
+**Claude Code:** install the new name yourself. Do not count on the old install moving over: some versions never
+install `engini`, and until it is installed the plugin, its guard included, is off.
 
 ```text
-/plugin uninstall skills@engini
 /plugin marketplace update engini
 /plugin install engini@engini
 ```
 
-Then start a **new session** and run the install check above for `engini@engini`. If your `settings.json` (user or
-project) still names the old plugin - an `enabledPlugins` entry, or an `extraKnownMarketplaces` entry added for it -
-remove that entry.
+Then start a **new session** and run the install check above for `engini@engini`. If `skills@engini` (or
+`workflow@engini`) is still listed, `/plugin uninstall` it. If your `settings.json` (user or project) still names the
+old plugin - an `enabledPlugins` entry, or an `extraKnownMarketplaces` entry added for it - remove that entry.
 
 **Codex** does not move installs: remove the **skills** (or **workflow**) plugin in `/plugins`, install **engini** from
 the same browser, and start a new session.
