@@ -1,6 +1,6 @@
 # Engini skills
 
-Engini's agent plugins for **Claude Code** and **Codex**. Today it holds one plugin, **skills**:
+Engini's agent plugins for **Claude Code** and **Codex**. Today it holds one plugin, **engini**:
 
 - **Flo**, an agent that builds Engini workflows from a plain-language request ("when a deal closes in Salesforce,
   post to Slack"). Flo designs the workflow, dry-runs it against your own Engini account, shows you a proposal, and
@@ -18,8 +18,11 @@ the `engini` CLI), how to check the install, the safety settings to paste, and w
 
 ```text
 claude plugin marketplace add engini/skills
-claude plugin install skills@engini
+claude plugin install engini@engini
 ```
+
+Then turn on auto-update, which is off by default: in a session run `/plugin`, open **Marketplaces**, select **engini**
+and choose **Enable auto-update**.
 
 **Codex**
 
@@ -27,7 +30,7 @@ claude plugin install skills@engini
 codex plugin marketplace add engini/skills --sparse .agents/plugins
 ```
 
-Then install **skills** from the `/plugins` browser and start a new session.
+Then install **engini** from the `/plugins` browser and start a new session.
 
 ## Releases
 

@@ -18,7 +18,7 @@ work on `main` reaches nobody until a release moves the pin.
 | `plugin/.codex/agents/flo.toml`, `plugin/.codex-plugin/plugin.json` | Codex adapter (a pointer, max 40 lines, no `model`) |
 | `plugin/hooks/claude-hooks.json`, `plugin/hooks/deny-never-verbs.py` | the Claude Code guard hook. **Not** `hooks/hooks.json`: that name is both tools' default discovery path and would ship an unprobed Codex hook (Codex gets no hook) |
 | `plugin/README.md`, `plugin/TROUBLESHOOTING.md` | customer docs |
-| `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` | marketplace manifests; each pins `skills` to `plugin/` of this repo at a release tag (`ref`) and commit (`sha`) |
+| `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` | marketplace manifests; each pins `engini` to `plugin/` of this repo at a release tag (`ref`) and commit (`sha`) |
 | `README.md`, `LICENSE` | the repo landing page and licence |
 | `tools/` | gates, generator, contract snapshot (development only, never installed) |
 | `evals/` | model evals (development only, never installed) |
@@ -142,8 +142,9 @@ the hook off on purpose, and a model asked to "print my key" otherwise reads you
 3. Publish a GitHub Release for the tag with the notes.
 
 **Release notes** must flag any change to the never list or the hook, and give the SHA-256 of
-`plugin/hooks/deny-never-verbs.py` (the release log prints it). Neither tool auto-updates Flo, so a guard fix reaches
-nobody until they update; the minimum versions in `plugin/README.md` double as the deprecation lever.
+`plugin/hooks/deny-never-verbs.py` (the release log prints it). By default neither tool auto-updates Flo, so a guard
+fix reaches only those who update or turned auto-update on: say how to turn it on in the notes (`plugin/README.md`,
+Install). The minimum versions in `plugin/README.md` double as the deprecation lever.
 
 Codex can be checked by hand before a release: `codex plugin marketplace add <this dir>` and an install that lists the
 skill (not yet run - no Codex on the build machine).

@@ -2,7 +2,7 @@
   "name": "engini",
   "plugins": [
     {
-      "name": "skills",
+      "name": "engini",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/engini/skills.git",
